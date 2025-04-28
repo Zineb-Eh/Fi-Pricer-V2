@@ -1,0 +1,446 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Box,
+  TextField,
+  Button,
+  Typography,
+  Paper,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  SelectChangeEvent,
+  IconButton,
+  Tooltip,
+  Alert,
+  Stack,
+  ToggleButton,
+  ToggleButtonGroup,
+  InputAdornment,
+  Badge,
+  Chip,
+  Snackbar
+} from '@mui/material';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import InfoIcon from '@mui/icons-material/Info';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
+import BookmarkIcon from '@mui/icons-material/Bookmark';
+import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
+import ErrorIcon from '@mui/icons-material/Error';
+import { useNavigate } from 'react-router-dom';
+import SessionManager from '../components/SessionManager';
+
+interface CalculatorFormData {
+  S: string;
+  K: string;
+  T: string;
+  r: string;
+  sigma: string;
+  optionType: 'call' | 'put';
+  pricingModel: 'black-scholes' | 'binomial' | 'monte-carlo';
+  currency: string;
+}
+
+const initialFormData: CalculatorFormData = {
+  S: '',
+  K: '',
+  T: '',
+  r: '',
+  sigma: '',
+  optionType: 'call',
+  pricingModel: 'black-scholes',
+  currency: 'EUR'
+};
+
+const Calculator: React.FC = () => {
+  const navigate = useNavigate();
+  const [isAuthenticated, setIsAuthenticated] = useState(true);
+  const [formData, setFormData] = useState<CalculatorFormData>(initialFormData);
+  const [result, setResult] = useState<number | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errorCount, setErrorCount] = useState(0);
+  const [isSubmitDisabled, setIsSubmitDisabled] = useState(false);
+  const [daysToMaturity, setDaysToMaturity] = useState<number | null>(null);
+  const [resetTimer, setResetTimer] = useState<number>(0);
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState('');
+  const [hasSavedParams, setHasSavedParams] = useState(false);
+
+  useEffect(() => {
+    // Check if there are saved parameters
+    const savedParams = localStorage.getItem('savedParameters');
+    setHasSavedParams(!!savedParams);
+  }, []);
+
+  // Reset error counter timer
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    
+    if (errorCount >= 3) {
+      const startTime = Date.now();
+      const updateTimer = () => {
+        const elapsedTime = Date.now() - startTime;
+        const remainingTime = Math.max(0, 300000 - elapsedTime); // 5 minutes = 300000ms
+        setResetTimer(Math.ceil(remainingTime / 1000)); // Convert to seconds
+
+        if (remainingTime > 0) {
+          timer = setTimeout(updateTimer, 1000);
+        } else {
+          setErrorCount(0);
+          setIsSubmitDisabled(false);
+          setResetTimer(0);
+        }
+      };
+
+      updateTimer();
+    }
+
+    return () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+    };
+  }, [errorCount]);
+
+  const validateField = (name: string, value: string): string => {
+    if (!value) return ''; // Empty value won't show error, but will be checked on submit
+    
+    switch (name) {
+      case 'S':
+      case 'K':
+        return Number(value) <= 0 ? 'Value must be greater than 0' : '';
+      case 'T':
+        return Number(value) <= 0 ? 'Time must be greater than 0' : '';
+      case 'r':
+      case 'sigma':
+        return Number(value) < 0 || Number(value) > 1 ? 'Value must be between 0 and 1' : '';
+      default:
+        return '';
+    }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    const error = validateField(name, value);
+    
+    // Update days to maturity display
+    if (name === 'T') {
+      const years = Number(value);
+      if (!isNaN(years) && years > 0) {
+        setDaysToMaturity(Math.round(years * 365));
+      } else {
+        setDaysToMaturity(null);
+      }
+    }
+
+    setErrors(prev => ({
+      ...prev,
+      [name]: error
+    }));
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleSelectChange = (e: SelectChangeEvent) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleOptionTypeChange = (
+    _event: React.MouseEvent<HTMLElement>,
+    newValue: 'call' | 'put' | null
+  ) => {
+    if (newValue !== null) {
+      setFormData(prev => ({
+        ...prev,
+        optionType: newValue
+      }));
+    }
+  };
+
+  const handleReset = () => {
+    setFormData(initialFormData);
+    setResult(null);
+    setErrors({});
+  };
+
+  const handleSaveParameters = () => {
+    // Check if all required fields are filled
+    const hasEmptyFields = ['S', 'K', 'T', 'r', 'sigma'].some(
+      field => !formData[field as keyof CalculatorFormData]
+    );
+
+    if (hasEmptyFields) {
+      setSnackbarMessage('Please fill in all required fields before saving');
+      setSnackbarOpen(true);
+      return;
+    }
+
+    // Save parameters to localStorage
+    localStorage.setItem('savedParameters', JSON.stringify(formData));
+    setHasSavedParams(true);
+    setSnackbarMessage('Parameters saved successfully');
+    setSnackbarOpen(true);
+  };
+
+  const handleLoadParameters = () => {
+    const savedParams = localStorage.getItem('savedParameters');
+    if (savedParams) {
+      const params = JSON.parse(savedParams);
+      setFormData(params);
+      // Update days to maturity display
+      if (params.T) {
+        const years = Number(params.T);
+        if (!isNaN(years) && years > 0) {
+          setDaysToMaturity(Math.round(years * 365));
+        }
+      }
+      setSnackbarMessage('Parameters loaded successfully');
+      setSnackbarOpen(true);
+    }
+  };
+
+  const handleSnackbarClose = () => {
+    setSnackbarOpen(false);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // Validate all fields
+    const newErrors: Record<string, string> = {};
+    Object.entries(formData).forEach(([key, value]) => {
+      if (typeof value === 'string' && !value) {
+        newErrors[key] = 'This field is required';
+      } else if (typeof value === 'string') {
+        const error = validateField(key, value);
+        if (error) newErrors[key] = error;
+      }
+    });
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      setErrorCount(prev => {
+        const newCount = prev + 1;
+        if (newCount >= 3) {
+          setIsSubmitDisabled(true);
+        }
+        return newCount;
+      });
+      return;
+    }
+
+    // Generate random result
+    const randomResult = Math.random() * 100;
+    
+    // Navigate to result page
+    navigate('/result', {
+      state: {
+        ...formData,
+        result: randomResult
+      }
+    });
+  };
+
+  // Check if all required fields are filled
+  const isFormValid = () => {
+    return ['S', 'K', 'T', 'r', 'sigma'].every(field => 
+      formData[field as keyof CalculatorFormData] !== '' && !errors[field]
+    );
+  };
+
+  const getFieldHelp = (field: string): string => {
+    const helps: Record<string, string> = {
+      S: 'Current price of the underlying asset (must be greater than 0)',
+      K: 'Strike price of the option (must be greater than 0)',
+      T: 'Time to maturity in years (will be converted to days)',
+      r: 'Risk-free interest rate (decimal between 0 and 1)',
+      sigma: 'Volatility of the underlying asset (decimal between 0 and 1)'
+    };
+    return helps[field] || '';
+  };
+
+  const getFieldLabel = (field: string): string => {
+    const labels: Record<string, string> = {
+      S: 'Underlying Price (S)',
+      K: 'Strike Price (K)',
+      T: 'Time to Maturity (T) in years',
+      r: 'Risk-free Rate (r)',
+      sigma: 'Volatility (σ)'
+    };
+    return labels[field] || field;
+  };
+
+  const formatTime = (seconds: number): string => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+  };
+
+  return (
+    <>
+      <SessionManager isAuthenticated={isAuthenticated} />
+      <Box sx={{ maxWidth: 800, mx: 'auto' }}>
+        <Paper elevation={3} sx={{ p: 4 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+            <Typography component="h1" variant="h5">
+              Option Calculator
+            </Typography>
+            <Stack direction="row" spacing={2} alignItems="center">
+              <Tooltip title="Error submission count">
+                <Chip
+                  icon={<ErrorIcon />}
+                  label={`Errors: ${errorCount}/3`}
+                  color={errorCount >= 3 ? "error" : errorCount > 0 ? "warning" : "default"}
+                  sx={{ minWidth: '100px' }}
+                />
+              </Tooltip>
+              <Tooltip title="Time until reset">
+                <Chip
+                  icon={<RestartAltIcon />}
+                  label={resetTimer > 0 ? `Reset in: ${formatTime(resetTimer)}` : "No lockout"}
+                  color={resetTimer > 0 ? "warning" : "success"}
+                  sx={{ minWidth: '150px' }}
+                />
+              </Tooltip>
+              <Tooltip title="Save current parameters">
+                <IconButton onClick={handleSaveParameters}>
+                  <BookmarkIcon color={hasSavedParams ? "primary" : "inherit"} />
+                </IconButton>
+              </Tooltip>
+              {hasSavedParams && (
+                <Tooltip title="Load saved parameters">
+                  <IconButton onClick={handleLoadParameters}>
+                    <BookmarkBorderIcon />
+                  </IconButton>
+                </Tooltip>
+              )}
+              <Tooltip title="Reset Form">
+                <IconButton onClick={handleReset}>
+                  <RestartAltIcon />
+                </IconButton>
+              </Tooltip>
+            </Stack>
+          </Box>
+          
+          <Box component="form" onSubmit={handleSubmit} sx={{ mt: 3 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: 3 }}>
+              {/* Numerical input fields */}
+              {['S', 'K', 'T', 'r', 'sigma'].map((field) => (
+                <Box key={field} sx={{ position: 'relative' }}>
+                  <TextField
+                    required
+                    fullWidth
+                    label={getFieldLabel(field)}
+                    name={field}
+                    type="number"
+                    value={formData[field as keyof CalculatorFormData]}
+                    onChange={handleChange}
+                    error={!!errors[field]}
+                    helperText={errors[field] || (field === 'T' && daysToMaturity ? `${daysToMaturity} days` : '')}
+                    InputProps={{
+                      inputProps: { 
+                        step: field === 'T' ? '0.25' : '0.01',
+                        min: 0,
+                        max: field === 'r' || field === 'sigma' ? 1 : undefined,
+                        required: true
+                      },
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <Tooltip title={getFieldHelp(field)}>
+                            <IconButton size="small">
+                              <InfoIcon />
+                            </IconButton>
+                          </Tooltip>
+                        </InputAdornment>
+                      ),
+                    }}
+                  />
+                </Box>
+              ))}
+
+              {/* Option type selection */}
+              <Box sx={{ gridColumn: { xs: '1', md: '1 / -1' } }}>
+                <ToggleButtonGroup
+                  value={formData.optionType}
+                  exclusive
+                  onChange={handleOptionTypeChange}
+                  aria-label="option type"
+                  fullWidth
+                >
+                  <ToggleButton value="call">
+                    Call Option
+                  </ToggleButton>
+                  <ToggleButton value="put">
+                    Put Option
+                  </ToggleButton>
+                </ToggleButtonGroup>
+              </Box>
+
+              {/* Pricing model selection */}
+              <FormControl fullWidth required>
+                <InputLabel>Pricing Model</InputLabel>
+                <Select
+                  value={formData.pricingModel}
+                  label="Pricing Model"
+                  name="pricingModel"
+                  onChange={handleSelectChange}
+                >
+                  <MenuItem value="black-scholes">Black-Scholes</MenuItem>
+                  <MenuItem value="binomial">Binomial</MenuItem>
+                  <MenuItem value="monte-carlo">Monte Carlo</MenuItem>
+                </Select>
+              </FormControl>
+
+              {/* Currency selection */}
+              <FormControl fullWidth required>
+                <InputLabel>Currency</InputLabel>
+                <Select
+                  value={formData.currency}
+                  label="Currency"
+                  name="currency"
+                  onChange={handleSelectChange}
+                >
+                  <MenuItem value="EUR">Euro (EUR)</MenuItem>
+                  <MenuItem value="USD">US Dollar (USD)</MenuItem>
+                  <MenuItem value="GBP">British Pound (GBP)</MenuItem>
+                </Select>
+              </FormControl>
+            </Box>
+
+            {/* Error submission limit hint */}
+            {isSubmitDisabled && (
+              <Alert severity="error" sx={{ mt: 2 }}>
+                Too many errors. Please wait 5 minutes before trying again.
+              </Alert>
+            )}
+
+            <Button
+              type="submit"
+              fullWidth
+              variant="contained"
+              sx={{ mt: 3 }}
+              disabled={isSubmitDisabled || !isFormValid()}
+            >
+              Calculate
+            </Button>
+          </Box>
+
+          <Snackbar
+            open={snackbarOpen}
+            autoHideDuration={3000}
+            onClose={handleSnackbarClose}
+            message={snackbarMessage}
+          />
+        </Paper>
+      </Box>
+    </>
+  );
+};
+
+export default Calculator; 

@@ -1,0 +1,79 @@
+import axios from 'axios';
+
+const API_URL = 'http://localhost:8000';
+
+// 定义响应数据类型
+interface LoginResponse {
+  access_token: string;
+  token_type: string;
+}
+
+// 创建 axios 实例
+const api = axios.create({
+  baseURL: API_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// 请求拦截器，添加 token
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// 响应拦截器，处理错误
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      // 未授权，清除 token 并重定向到登录页
+      localStorage.removeItem('token');
+      window.location.href = '/login';
+    }
+    return Promise.reject(error);
+  }
+);
+
+// 认证相关 API
+export const authApi = {
+  // 用户注册
+  register: async (userData: { email: string; username: string; password: string }) => {
+    const response = await api.post('/auth/register', userData);
+    return response.data;
+  },
+
+  // 用户登录
+  login: async (credentials: { username: string; password: string }) => {
+    // 创建 FormData 对象
+    const formData = new URLSearchParams();
+    formData.append('username', credentials.username);
+    formData.append('password', credentials.password);
+
+    // 发送 form-urlencoded 格式的请求
+    const response = await api.post<LoginResponse>('/auth/token', formData, {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+    });
+    
+    const { access_token } = response.data;
+    localStorage.setItem('token', access_token);
+    return response.data;
+  },
+
+  // 用户登出
+  logout: () => {
+    localStorage.removeItem('token');
+  },
+};
+
+export default api; 
