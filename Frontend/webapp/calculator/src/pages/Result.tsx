@@ -9,114 +9,124 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  TableRow
+  TableRow,
+  Chip
 } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { OptionCalculationResult } from '../services/api';
 
-interface ResultState {
-  result: number;
-  optionType: 'call' | 'put';
-  pricingModel: string;
-  currency: string;
+interface LocationState {
   S: string;
   K: string;
   T: string;
   r: string;
   sigma: string;
+  optionType: 'call' | 'put';
+  pricingModel: string;
+  currency: string;
+  result: OptionCalculationResult;
 }
 
 const Result: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const state = location.state as ResultState | null;
+  const state = location.state as LocationState;
 
   const handleBack = () => {
     navigate('/calculator');
   };
 
-  if (!state?.result) {
-    return (
-      <Box sx={{ maxWidth: 800, mx: 'auto' }}>
-        <Paper elevation={3} sx={{ p: 4 }}>
-          <Typography variant="h6" color="error">
-            No calculation result available
-          </Typography>
-          <Button variant="contained" onClick={handleBack} sx={{ mt: 2 }}>
-            Back to Calculator
-          </Button>
-        </Paper>
-      </Box>
-    );
-  }
-
-  const getParameterLabel = (key: string): string => {
-    const labels: Record<string, string> = {
-      S: 'Underlying Price (S)',
-      K: 'Strike Price (K)',
-      T: 'Time to Maturity (T)',
-      r: 'Risk-free Rate (r)',
-      sigma: 'Volatility (σ)',
-      optionType: 'Option Type',
-      pricingModel: 'Pricing Model',
-      currency: 'Currency',
-      result: 'Option Price'
-    };
-    return labels[key] || key;
-  };
-
-  const formatValue = (key: string, value: string | number): string => {
-    switch (key) {
-      case 'r':
-      case 'sigma':
-        return `${(Number(value) * 100).toFixed(2)}%`;
-      case 'T':
-        return `${value} years (${Math.round(Number(value) * 365)} days)`;
-      case 'result':
-        return `${Number(value).toFixed(4)} ${state.currency}`;
-      default:
-        return String(value);
-    }
+  const formatNumber = (num: number): string => {
+    return num.toFixed(6);
   };
 
   return (
-    <Box sx={{ maxWidth: 800, mx: 'auto' }}>
-      <Paper elevation={3} sx={{ p: 4 }}>
-        <Typography component="h1" variant="h5" align="center" gutterBottom>
-          Calculation Result
+    <Box sx={{ p: 3, maxWidth: 800, mx: 'auto' }}>
+      <Paper elevation={3} sx={{ p: 3 }}>
+        <Typography variant="h4" gutterBottom>
+          Calculation Results
         </Typography>
 
-        <TableContainer component={Paper} sx={{ mt: 3 }}>
+        <Box sx={{ mb: 3 }}>
+          <Typography variant="h6" gutterBottom>
+            Input Parameters
+          </Typography>
+          <TableContainer>
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableCell>Underlying Price</TableCell>
+                  <TableCell>{state.S}</TableCell>
+                  <TableCell>Strike Price</TableCell>
+                  <TableCell>{state.K}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>Time to Maturity</TableCell>
+                  <TableCell>{state.T} years</TableCell>
+                  <TableCell>Risk-free Rate</TableCell>
+                  <TableCell>{(parseFloat(state.r) * 100).toFixed(2)}%</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>Volatility</TableCell>
+                  <TableCell>{(parseFloat(state.sigma) * 100).toFixed(2)}%</TableCell>
+                  <TableCell>Option Type</TableCell>
+                  <TableCell>
+                    <Chip 
+                      label={state.optionType.toUpperCase()} 
+                      color={state.optionType === 'call' ? 'success' : 'error'}
+                    />
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Box>
+
+        <Box sx={{ mb: 3 }}>
+          <Typography variant="h6" gutterBottom>
+            Results
+          </Typography>
+          <TableContainer>
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 'bold' }}>Parameter</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>Value</TableCell>
+                  <TableCell>Metric</TableCell>
+                  <TableCell>Value</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               <TableRow>
                 <TableCell>Option Price</TableCell>
-                <TableCell sx={{ color: 'primary.main', fontWeight: 'bold' }}>
-                  {formatValue('result', state.result)}
-                </TableCell>
+                  <TableCell>{formatNumber(state.result.price)} {state.result.currency}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>Delta</TableCell>
+                  <TableCell>{formatNumber(state.result.delta)}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>Gamma</TableCell>
+                  <TableCell>{formatNumber(state.result.gamma)}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>Theta</TableCell>
+                  <TableCell>{formatNumber(state.result.theta)}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>Vega</TableCell>
+                  <TableCell>{formatNumber(state.result.vega)}</TableCell>
               </TableRow>
-              {Object.entries(state).map(([key, value]) => (
-                key !== 'result' && (
-                  <TableRow key={key}>
-                    <TableCell>{getParameterLabel(key)}</TableCell>
-                    <TableCell>{formatValue(key, value)}</TableCell>
+                <TableRow>
+                  <TableCell>Rho</TableCell>
+                  <TableCell>{formatNumber(state.result.rho)}</TableCell>
                   </TableRow>
-                )
-              ))}
             </TableBody>
           </Table>
         </TableContainer>
+        </Box>
 
-        <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center' }}>
           <Button variant="contained" onClick={handleBack}>
             Back to Calculator
           </Button>
-        </Box>
       </Paper>
     </Box>
   );

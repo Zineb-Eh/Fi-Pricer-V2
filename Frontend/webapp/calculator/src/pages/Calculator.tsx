@@ -29,6 +29,7 @@ import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import ErrorIcon from '@mui/icons-material/Error';
 import { useNavigate } from 'react-router-dom';
 import SessionManager from '../components/SessionManager';
+import { calculateOption, calculateImpliedVolatility } from '../services/api';
 
 interface CalculatorFormData {
   S: string;
@@ -209,7 +210,7 @@ const Calculator: React.FC = () => {
     setSnackbarOpen(false);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     // Validate all fields
@@ -235,16 +236,30 @@ const Calculator: React.FC = () => {
       return;
     }
 
-    // Generate random result
-    const randomResult = Math.random() * 100;
+    try {
+      if (formData.pricingModel === 'black-scholes') {
+        const response = await calculateOption({
+          underlying_price: parseFloat(formData.S),
+          strike_price: parseFloat(formData.K),
+          maturity: parseFloat(formData.T),
+          risk_free_rate: parseFloat(formData.r),
+          volatility: parseFloat(formData.sigma),
+          option_type: formData.optionType,
+          currency: formData.currency
+        });
     
-    // Navigate to result page
+        // Navigate to result page with the calculation results
     navigate('/result', {
       state: {
         ...formData,
-        result: randomResult
+            result: response
+          }
+        });
       }
-    });
+    } catch (error) {
+      setSnackbarMessage('Failed to calculate option price. Please try again.');
+      setSnackbarOpen(true);
+    }
   };
 
   // Check if all required fields are filled

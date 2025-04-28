@@ -76,4 +76,55 @@ export const authApi = {
   },
 };
 
-export default api; 
+export default api;
+
+export interface OptionCalculationInput {
+    underlying_price: number;
+    strike_price: number;
+    maturity: number;
+    risk_free_rate: number;
+    volatility: number;
+    option_type: 'call' | 'put';
+    currency: string;
+}
+
+export interface OptionCalculationResult {
+    price: number;
+    delta: number;
+    gamma: number;
+    theta: number;
+    vega: number;
+    rho: number;
+    currency: string;
+}
+
+export interface ImpliedVolatilityInput {
+    option_price: number;
+    underlying_price: number;
+    strike_price: number;
+    maturity: number;
+    risk_free_rate: number;
+    option_type: 'call' | 'put';
+}
+
+export interface ImpliedVolatilityResult {
+    implied_volatility: number;
+}
+
+export const calculateOption = async (input: OptionCalculationInput): Promise<OptionCalculationResult> => {
+    try {
+        const response = await api.post<OptionCalculationResult>(`/calculator/option`, input);
+        return response.data;
+    } catch (error) {
+        throw new Error('Failed to calculate option price');
+    }
+};
+
+export const calculateImpliedVolatility = async (input: ImpliedVolatilityInput): Promise<ImpliedVolatilityResult> => {
+    try {
+        const response = await api.post<ImpliedVolatilityResult>(`/calculator/implied-volatility`, input);
+        return response.data;
+    } catch (error) {
+        throw new Error('Failed to calculate implied volatility');
+    }
+}; 

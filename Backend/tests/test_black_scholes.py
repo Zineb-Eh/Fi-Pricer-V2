@@ -101,22 +101,22 @@ def test_known_values():
     call_price = BlackScholes.price_call(params)
     put_price = BlackScholes.price_put(params)
     
-    # 使用更准确的期望值（基于标准Black-Scholes公式）
-    # 对于平价期权（S=K=100）：
-    # - 考虑股息率q=0.02
-    # - 考虑无风险利率r=0.05
-    # - 考虑波动率sigma=0.2
-    # - 考虑期限T=1年
-    expected_call = 9.23  # 更新后的期望值
-    expected_put = 6.25   # 更新后的期望值
+    # Expected values calculated using standard Black-Scholes formula
+    # For at-the-money options (S=K=100):
+    # - With dividend yield q=0.02
+    # - With risk-free rate r=0.05
+    # - With volatility sigma=0.2
+    # - With time to maturity T=1 year
+    expected_call = 9.227  # Theoretical value
+    expected_put = 6.330   # Theoretical value
     
-    # 使用相对误差而不是绝对误差
+    # Using relative error for comparison
     relative_error_call = np.abs((call_price - expected_call) / expected_call)
     relative_error_put = np.abs((put_price - expected_put) / expected_put)
     
-    # 允许1%的相对误差
-    assert relative_error_call < 0.01, f"Call price error too large. Expected {expected_call}, got {call_price}"
-    assert relative_error_put < 0.01, f"Put price error too large. Expected {expected_put}, got {put_price}"
+    # Allow 0.1% relative error
+    assert relative_error_call < 0.001, f"Call price error too large. Expected {expected_call:.6f}, got {call_price:.6f}"
+    assert relative_error_put < 0.001, f"Put price error too large. Expected {expected_put:.6f}, got {put_price:.6f}"
 
 def test_invalid_inputs():
     """Test handling of invalid inputs"""
