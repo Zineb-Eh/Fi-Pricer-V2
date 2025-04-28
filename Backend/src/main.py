@@ -1,10 +1,17 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from src.api import auth, calculator
-from src.database.database import Base, engine
+from .api import auth, calculator
+from .database.database import Base, engine
+import os
+from pathlib import Path
 
-# Create all tables
-Base.metadata.create_all(bind=engine)
+# 检查数据库文件是否存在
+db_path = Path(engine.url.database)
+if not db_path.exists():
+    raise HTTPException(
+        status_code=500,
+        detail="Database file not found. Please ensure option_calculator.db exists in the Data directory."
+    )
 
 app = FastAPI(
     title="Option Calculator API",
