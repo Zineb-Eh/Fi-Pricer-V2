@@ -51,44 +51,29 @@ class BlackScholes:
 
     @staticmethod
     def price_call(params: BlackScholesInput) -> float:
-        """
-        Calculate call option price using Black-Scholes formula with dividends
-        
-        The formula for a call option is:
-        C = S * e^(-q*T) * N(d1) - K * e^(-r*T) * N(d2)
-        """
+        # Case 2: σ = 0，直接返回贴现内在价值
+        if params.sigma == 0:
+            return max(0, params.S - params.K * np.exp(-params.r * params.T))
+        # Case 3: T = 0，到期日，返回内在价值
         if params.T == 0:
             return max(0, params.S - params.K)
-            
-        # 计算d1和d2
+        # 标准Black-Scholes
         d1 = BlackScholes.calculate_d1(params)
         d2 = BlackScholes.calculate_d2(params, d1)
-        
-        # 计算期权价格
         first_term = params.S * np.exp(-params.q * params.T) * norm.cdf(d1)
         second_term = params.K * np.exp(-params.r * params.T) * norm.cdf(d2)
-        
         return first_term - second_term
 
     @staticmethod
     def price_put(params: BlackScholesInput) -> float:
-        """
-        Calculate put option price using Black-Scholes formula with dividends
-        
-        The formula for a put option is:
-        P = K * e^(-r*T) * N(-d2) - S * e^(-q*T) * N(-d1)
-        """
+        if params.sigma == 0:
+            return max(0, params.K * np.exp(-params.r * params.T) - params.S)
         if params.T == 0:
             return max(0, params.K - params.S)
-            
-        # 计算d1和d2
         d1 = BlackScholes.calculate_d1(params)
         d2 = BlackScholes.calculate_d2(params, d1)
-        
-        # 计算期权价格
         first_term = params.K * np.exp(-params.r * params.T) * norm.cdf(-d2)
         second_term = params.S * np.exp(-params.q * params.T) * norm.cdf(-d1)
-        
         return first_term - second_term
 
     @staticmethod

@@ -7,8 +7,8 @@ from ..database.database import get_db
 from ..models.user import User
 from ..schemas.user import TokenData
 from ..utils.security import oauth2_scheme
-from ..utils.option_calculator import calculate_option_price, calculate_implied_volatility
 from ..api.auth import get_current_user
+from ..models.black_scholes import BlackScholes, BlackScholesInput
 
 router = APIRouter()
 
@@ -33,6 +33,21 @@ class ImpliedVolatilityInput(BaseModel):
     risk_free_rate: float
     option_type: Literal["call", "put"]
 
+def calculate_implied_volatility(option_price, S, K, T, r, option_type, q=0.0):
+    # 牛顿法求解隐含波动率
+    from scipy.optimize import brentq
+    def bs_price(sigma):
+        params = BlackScholesInput(S=S, K=K, T=T, r=r, sigma=sigma, q=q)
+        if option_type == "call":
+            return BlackScholes.price_call(params)
+        else:
+            return BlackScholes.price_put(params)
+    try:
+        implied_vol = brentq(lambda sigma: bs_price(sigma) - option_price, 1e-6, 5.0, maxiter=100)
+        return implied_vol
+    except Exception:
+        raise HTTPException(status_code=400, detail="Implied volatility calculation failed")
+
 @router.post("/option")
 async def calculate_option(
     input_data: OptionInput,
@@ -42,23 +57,26 @@ async def calculate_option(
     """
     Calculate option price and Greeks
     """
-    # Calculate option price
-    result = calculate_option_price(
-        input_data.underlying_price,
-        input_data.strike_price,
-        input_data.maturity,
-        input_data.risk_free_rate,
-        input_data.volatility,
-        input_data.option_type
+    params = BlackScholesInput(
+        S=input_data.underlying_price,
+        K=input_data.strike_price,
+        T=input_data.maturity,
+        r=input_data.risk_free_rate,
+        sigma=input_data.volatility,
+        q=0.0
     )
-    
+    if input_data.option_type == "call":
+        price = BlackScholes.price_call(params)
+    else:
+        price = BlackScholes.price_put(params)
+    greeks = BlackScholes.calculate_greeks(params, input_data.option_type)
     return {
-        "price": result["price"],
-        "delta": result["delta"],
-        "gamma": result["gamma"],
-        "theta": result["theta"],
-        "vega": result["vega"],
-        "rho": result["rho"],
+        "price": price,
+        "delta": greeks["delta"],
+        "gamma": greeks["gamma"],
+        "theta": greeks["theta"],
+        "vega": greeks["vega"],
+        "rho": greeks["rho"],
         "currency": input_data.currency
     }
 
@@ -71,7 +89,6 @@ async def calculate_implied_volatility_endpoint(
     """
     Calculate implied volatility
     """
-    # Calculate implied volatility
     implied_vol = calculate_implied_volatility(
         input_data.option_price,
         input_data.underlying_price,
@@ -80,7 +97,6 @@ async def calculate_implied_volatility_endpoint(
         input_data.risk_free_rate,
         input_data.option_type
     )
-    
     return {
         "implied_volatility": implied_vol
     } 

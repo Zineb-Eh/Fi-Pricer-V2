@@ -76,7 +76,7 @@ export const authApi = {
   },
 };
 
-export default api;
+export default api; 
 
 export interface OptionCalculationInput {
     underlying_price: number;
