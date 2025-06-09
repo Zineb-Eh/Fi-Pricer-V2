@@ -9,6 +9,7 @@ from ..schemas.user import TokenData
 from ..utils.security import oauth2_scheme
 from ..api.auth import get_current_user
 from ..models.black_scholes import BlackScholes, BlackScholesInput
+from ..models.binomial import Binomial, BinomialInput
 
 router = APIRouter()
 
@@ -22,6 +23,8 @@ class OptionInput(BaseModel):
     volatility: float
     option_type: Literal["call", "put"]
     currency: str
+    pricing_model: Literal["BlackScholes", "Binomial"]
+    steps: int | None = None  # 仅Binomial模型需要
 
 class ImpliedVolatilityInput(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -57,26 +60,43 @@ async def calculate_option(
     """
     Calculate option price and Greeks
     """
-    params = BlackScholesInput(
-        S=input_data.underlying_price,
-        K=input_data.strike_price,
-        T=input_data.maturity,
-        r=input_data.risk_free_rate,
-        sigma=input_data.volatility,
-        q=0.0
-    )
-    if input_data.option_type == "call":
-        price = BlackScholes.price_call(params)
+    if input_data.pricing_model == "BlackScholes":
+        params = BlackScholesInput(
+            S=input_data.underlying_price,
+            K=input_data.strike_price,
+            T=input_data.maturity,
+            r=input_data.risk_free_rate,
+            sigma=input_data.volatility,
+            q=0.0
+        )
+        if input_data.option_type == "call":
+            price = BlackScholes.price_call(params)
+        else:
+            price = BlackScholes.price_put(params)
+        greeks = BlackScholes.calculate_greeks(params, input_data.option_type)
+    elif input_data.pricing_model == "Binomial":
+        if input_data.steps is None:
+            raise HTTPException(status_code=400, detail="steps (N) is required for Binomial model")
+        params = BinomialInput(
+            S=input_data.underlying_price,
+            K=input_data.strike_price,
+            T=input_data.maturity,
+            r=input_data.risk_free_rate,
+            sigma=input_data.volatility,
+            N=input_data.steps,
+            q=0.0
+        )
+        price = Binomial.price_option(params, input_data.option_type)
+        greeks = None
     else:
-        price = BlackScholes.price_put(params)
-    greeks = BlackScholes.calculate_greeks(params, input_data.option_type)
+        raise HTTPException(status_code=400, detail="Unknown pricing model")
     return {
         "price": price,
-        "delta": greeks["delta"],
-        "gamma": greeks["gamma"],
-        "theta": greeks["theta"],
-        "vega": greeks["vega"],
-        "rho": greeks["rho"],
+        "delta": greeks["delta"] if greeks else None,
+        "gamma": greeks["gamma"] if greeks else None,
+        "theta": greeks["theta"] if greeks else None,
+        "vega": greeks["vega"] if greeks else None,
+        "rho": greeks["rho"] if greeks else None,
         "currency": input_data.currency
     }
 

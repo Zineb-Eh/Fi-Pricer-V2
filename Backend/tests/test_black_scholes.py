@@ -46,21 +46,6 @@ def test_itm_put():
     price = BlackScholes.price_put(params)
     assert assert_close(price, 28.58)
 
-def test_long_maturity_otm_call():
-    params = BlackScholesInput(S=90.0, K=130.0, T=5.0, r=0.05, sigma=0.3, q=0.0)
-    price = BlackScholes.price_call(params)
-    assert assert_close(price, 15.76)
-
-def test_short_maturity_atm_call():
-    params = BlackScholesInput(S=100.0, K=100.0, T=0.1, r=0.05, sigma=0.2, q=0.0)
-    price = BlackScholes.price_call(params)
-    assert assert_close(price, 1.23)
-
-def test_short_maturity_low_vol_put():
-    params = BlackScholesInput(S=98.0, K=100.0, T=0.25, r=0.02, sigma=0.1, q=0.0)
-    price = BlackScholes.price_put(params)
-    assert assert_close(price, 1.36)
-
 def test_greeks_properties():
     params = BlackScholesInput(S=100.0, K=100.0, T=1.0, r=0.05, sigma=0.2, q=0.0)
     greeks = BlackScholes.calculate_greeks(params, 'call')

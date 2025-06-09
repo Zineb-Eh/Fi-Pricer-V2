@@ -25,6 +25,7 @@ interface LocationState {
   pricingModel: string;
   currency: string;
   result: OptionCalculationResult;
+  steps: string;
 }
 
 const Result: React.FC = () => {
@@ -36,9 +37,11 @@ const Result: React.FC = () => {
     navigate('/calculator');
   };
 
-  const formatNumber = (num: number): string => {
-    return num.toFixed(6);
+  const formatNumber = (num: number | null | undefined): string => {
+    return typeof num === 'number' && !isNaN(num) ? num.toFixed(6) : '-';
   };
+
+  const isBinomial = state.pricingModel.toLowerCase().includes('binomial');
 
   return (
     <Box sx={{ p: 3, maxWidth: 800, mx: 'auto' }}>
@@ -77,6 +80,12 @@ const Result: React.FC = () => {
                     />
                   </TableCell>
                 </TableRow>
+                {isBinomial && (
+                  <TableRow>
+                    <TableCell>Binomial Steps (N)</TableCell>
+                    <TableCell colSpan={3}>{state.steps}</TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           </TableContainer>
@@ -96,33 +105,49 @@ const Result: React.FC = () => {
             </TableHead>
             <TableBody>
               <TableRow>
-                <TableCell>Option Price</TableCell>
+                <TableCell>Option Price (V(0,0))</TableCell>
                   <TableCell>{formatNumber(state.result.price)} {state.result.currency}</TableCell>
                 </TableRow>
-                <TableRow>
-                  <TableCell>Delta</TableCell>
-                  <TableCell>{formatNumber(state.result.delta)}</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>Gamma</TableCell>
-                  <TableCell>{formatNumber(state.result.gamma)}</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>Theta</TableCell>
-                  <TableCell>{formatNumber(state.result.theta)}</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>Vega</TableCell>
-                  <TableCell>{formatNumber(state.result.vega)}</TableCell>
-              </TableRow>
-                <TableRow>
-                  <TableCell>Rho</TableCell>
-                  <TableCell>{formatNumber(state.result.rho)}</TableCell>
+                {!isBinomial && <>
+                  <TableRow>
+                    <TableCell>Delta</TableCell>
+                    <TableCell>{formatNumber(state.result.delta)}</TableCell>
                   </TableRow>
+                  <TableRow>
+                    <TableCell>Gamma</TableCell>
+                    <TableCell>{formatNumber(state.result.gamma)}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>Theta</TableCell>
+                    <TableCell>{formatNumber(state.result.theta)}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>Vega</TableCell>
+                    <TableCell>{formatNumber(state.result.vega)}</TableCell>
+                </TableRow>
+                  <TableRow>
+                    <TableCell>Rho</TableCell>
+                    <TableCell>{formatNumber(state.result.rho)}</TableCell>
+                    </TableRow>
+                </>}
             </TableBody>
           </Table>
         </TableContainer>
         </Box>
+
+        {isBinomial && (
+          <Box sx={{ mb: 3 }}>
+            <Typography variant="h6" gutterBottom>
+              Binomial Model Explanation
+            </Typography>
+            <Typography variant="body1" gutterBottom>
+              1. Build a binomial tree: Use N={state.steps} steps to simulate all possible paths of the underlying asset price.<br/>
+              2. Leaf node payoff: At each leaf node, calculate the option payoff at maturity (Call: max(S-K, 0), Put: max(K-S, 0)).<br/>
+              3. Backward induction: Recursively discount payoffs from the leaf nodes back to the root to obtain the present value of the option (V(0,0)).<br/>
+              4. This calculation is for a {state.optionType === 'call' ? 'Call' : 'Put'} option.
+            </Typography>
+          </Box>
+        )}
 
           <Button variant="contained" onClick={handleBack}>
             Back to Calculator

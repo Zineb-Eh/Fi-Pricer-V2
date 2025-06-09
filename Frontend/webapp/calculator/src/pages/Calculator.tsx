@@ -40,6 +40,7 @@ interface CalculatorFormData {
   optionType: 'call' | 'put';
   pricingModel: 'black-scholes' | 'binomial' | 'monte-carlo';
   currency: string;
+  steps?: string;
 }
 
 const initialFormData: CalculatorFormData = {
@@ -50,7 +51,8 @@ const initialFormData: CalculatorFormData = {
   sigma: '',
   optionType: 'call',
   pricingModel: 'black-scholes',
-  currency: 'EUR'
+  currency: 'EUR',
+  steps: ''
 };
 
 const Calculator: React.FC = () => {
@@ -216,13 +218,16 @@ const Calculator: React.FC = () => {
     // Validate all fields
     const newErrors: Record<string, string> = {};
     Object.entries(formData).forEach(([key, value]) => {
-      if (typeof value === 'string' && !value) {
+      if (typeof value === 'string' && !value && key !== 'steps') {
         newErrors[key] = 'This field is required';
       } else if (typeof value === 'string') {
         const error = validateField(key, value);
         if (error) newErrors[key] = error;
       }
     });
+    if (formData.pricingModel === 'binomial' && (!formData.steps || isNaN(Number(formData.steps)) || Number(formData.steps) < 1)) {
+      newErrors.steps = 'Steps must be a positive integer';
+    }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -237,25 +242,31 @@ const Calculator: React.FC = () => {
     }
 
     try {
+      let requestBody: any = {
+        underlying_price: parseFloat(formData.S),
+        strike_price: parseFloat(formData.K),
+        maturity: parseFloat(formData.T),
+        risk_free_rate: parseFloat(formData.r),
+        volatility: parseFloat(formData.sigma),
+        option_type: formData.optionType,
+        currency: formData.currency,
+        pricing_model: '',
+      };
       if (formData.pricingModel === 'black-scholes') {
-        const response = await calculateOption({
-          underlying_price: parseFloat(formData.S),
-          strike_price: parseFloat(formData.K),
-          maturity: parseFloat(formData.T),
-          risk_free_rate: parseFloat(formData.r),
-          volatility: parseFloat(formData.sigma),
-          option_type: formData.optionType,
-          currency: formData.currency
-        });
-    
-        // Navigate to result page with the calculation results
-    navigate('/result', {
-      state: {
-        ...formData,
-            result: response
-          }
-        });
+        requestBody.pricing_model = 'BlackScholes';
+      } else if (formData.pricingModel === 'binomial') {
+        requestBody.pricing_model = 'Binomial';
+        requestBody.steps = Number(formData.steps);
+      } else {
+        requestBody.pricing_model = formData.pricingModel;
       }
+      const response = await calculateOption(requestBody);
+      navigate('/result', {
+        state: {
+          ...formData,
+          result: response
+        }
+      });
     } catch (error) {
       setSnackbarMessage('Failed to calculate option price. Please try again.');
       setSnackbarOpen(true);
@@ -378,6 +389,43 @@ const Calculator: React.FC = () => {
                   />
                 </Box>
               ))}
+
+              {/* Binomial steps input，放在基础参数后，Option Type前 */}
+              {formData.pricingModel === 'binomial' && (
+                <Box sx={{ position: 'relative' }}>
+                  <TextField
+                    required
+                    fullWidth
+                    label="Binomial Steps (N)"
+                    name="steps"
+                    type="number"
+                    value={formData.steps}
+                    onChange={e => {
+                      // 只允许正整数且>=1
+                      const val = e.target.value;
+                      if (/^\d*$/.test(val)) {
+                        setFormData(prev => ({ ...prev, steps: val }));
+                        setErrors(prev => ({ ...prev, steps: val && Number(val) < 1 ? 'Steps must be at least 1' : '' }));
+                      }
+                    }}
+                    error={!!errors.steps}
+                    helperText={errors.steps || 'Number of steps for the binomial tree (at least 1)'}
+                    InputProps={{
+                      inputProps: { min: 1, step: 1, pattern: '[0-9]*', required: true },
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <Tooltip title="Number of steps for the binomial tree (N, at least 1)">
+                            <IconButton size="small">
+                              <InfoIcon />
+                            </IconButton>
+                          </Tooltip>
+                        </InputAdornment>
+                      ),
+                    }}
+                    sx={{ mt: 0 }}
+                  />
+                </Box>
+              )}
 
               {/* Option type selection */}
               <Box sx={{ gridColumn: { xs: '1', md: '1 / -1' } }}>
