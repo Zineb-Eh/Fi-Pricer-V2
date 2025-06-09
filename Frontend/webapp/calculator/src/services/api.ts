@@ -115,7 +115,11 @@ export const calculateOption = async (input: OptionCalculationInput): Promise<Op
     try {
         const response = await api.post<OptionCalculationResult>(`/calculator/option`, input);
         return response.data;
-    } catch (error) {
+    } catch (error: any) {
+        // If backend returns detailed error, throw it for frontend to display
+        if (error.response && error.response.data && error.response.data.detail) {
+            throw new Error(error.response.data.detail);
+        }
         throw new Error('Failed to calculate option price');
     }
 };

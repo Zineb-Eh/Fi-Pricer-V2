@@ -30,6 +30,10 @@ import ErrorIcon from '@mui/icons-material/Error';
 import { useNavigate } from 'react-router-dom';
 import SessionManager from '../components/SessionManager';
 import { calculateOption, calculateImpliedVolatility } from '../services/api';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
 
 interface CalculatorFormData {
   S: string;
@@ -41,6 +45,7 @@ interface CalculatorFormData {
   pricingModel: 'black-scholes' | 'binomial' | 'monte-carlo';
   currency: string;
   steps?: string;
+  nbSimulations?: string; // Monte Carlo only
 }
 
 const initialFormData: CalculatorFormData = {
@@ -52,7 +57,8 @@ const initialFormData: CalculatorFormData = {
   optionType: 'call',
   pricingModel: 'black-scholes',
   currency: 'EUR',
-  steps: ''
+  steps: '',
+  nbSimulations: ''
 };
 
 const Calculator: React.FC = () => {
@@ -68,6 +74,8 @@ const Calculator: React.FC = () => {
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState('');
   const [hasSavedParams, setHasSavedParams] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogMessage, setDialogMessage] = useState('');
 
   useEffect(() => {
     // Check if there are saved parameters
@@ -144,14 +152,42 @@ const Calculator: React.FC = () => {
       ...prev,
       [name]: value
     }));
+
+    // 新增：如果有错误，弹窗提示
+    if (error) {
+      setSnackbarMessage(`${getFieldLabel(name)}: ${error}`);
+      setSnackbarOpen(true);
+    }
   };
 
   const handleSelectChange = (e: SelectChangeEvent) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setFormData(prev => {
+      // When switching pricing model, clear unrelated parameters and ensure type safety
+      if (name === 'pricingModel') {
+        if (value === 'binomial') {
+          return {
+            ...prev,
+            pricingModel: value as 'binomial',
+            nbSimulations: '',
+          };
+        } else if (value === 'monte-carlo') {
+          return {
+            ...prev,
+            pricingModel: value as 'monte-carlo',
+            steps: '',
+          };
+        } else {
+          return {
+            ...prev,
+            pricingModel: value as 'black-scholes',
+            steps: '',
+            nbSimulations: '',
+          };
+        }
+      }
+      return { ...prev, [name]: value };
+    });
   };
 
   const handleOptionTypeChange = (
@@ -218,7 +254,11 @@ const Calculator: React.FC = () => {
     // Validate all fields
     const newErrors: Record<string, string> = {};
     Object.entries(formData).forEach(([key, value]) => {
-      if (typeof value === 'string' && !value && key !== 'steps') {
+      if (typeof value === 'string' && !value) {
+        // Only check nbSimulations for monte-carlo
+        if (key === 'nbSimulations' && formData.pricingModel !== 'monte-carlo') return;
+        // Only check steps for binomial
+        if (key === 'steps' && formData.pricingModel !== 'binomial') return;
         newErrors[key] = 'This field is required';
       } else if (typeof value === 'string') {
         const error = validateField(key, value);
@@ -227,6 +267,9 @@ const Calculator: React.FC = () => {
     });
     if (formData.pricingModel === 'binomial' && (!formData.steps || isNaN(Number(formData.steps)) || Number(formData.steps) < 1)) {
       newErrors.steps = 'Steps must be a positive integer';
+    }
+    if (formData.pricingModel === 'monte-carlo' && (!formData.nbSimulations || isNaN(Number(formData.nbSimulations)) || Number(formData.nbSimulations) < 1)) {
+      newErrors.nbSimulations = 'Simulations must be a positive integer';
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -238,6 +281,12 @@ const Calculator: React.FC = () => {
         }
         return newCount;
       });
+      // Show all error messages in a dialog
+      const errorMsg = Object.entries(newErrors)
+        .map(([field, msg]) => `${getFieldLabel(field)}: ${msg}`)
+        .join(' | ');
+      setDialogMessage(errorMsg);
+      setDialogOpen(true);
       return;
     }
 
@@ -257,6 +306,9 @@ const Calculator: React.FC = () => {
       } else if (formData.pricingModel === 'binomial') {
         requestBody.pricing_model = 'Binomial';
         requestBody.steps = Number(formData.steps);
+      } else if (formData.pricingModel === 'monte-carlo') {
+        requestBody.pricing_model = 'MonteCarlo';
+        requestBody.nb_simulations = Number(formData.nbSimulations);
       } else {
         requestBody.pricing_model = formData.pricingModel;
       }
@@ -267,8 +319,9 @@ const Calculator: React.FC = () => {
           result: response
         }
       });
-    } catch (error) {
-      setSnackbarMessage('Failed to calculate option price. Please try again.');
+    } catch (error: any) {
+      // Show backend error message if available
+      setSnackbarMessage(error.message || 'Failed to calculate option price. Please try again.');
       setSnackbarOpen(true);
     }
   };
@@ -390,7 +443,7 @@ const Calculator: React.FC = () => {
                 </Box>
               ))}
 
-              {/* Binomial steps input，放在基础参数后，Option Type前 */}
+              {/* Binomial steps input, shown only for binomial model */}
               {formData.pricingModel === 'binomial' && (
                 <Box sx={{ position: 'relative' }}>
                   <TextField
@@ -401,11 +454,15 @@ const Calculator: React.FC = () => {
                     type="number"
                     value={formData.steps}
                     onChange={e => {
-                      // 只允许正整数且>=1
                       const val = e.target.value;
                       if (/^\d*$/.test(val)) {
                         setFormData(prev => ({ ...prev, steps: val }));
-                        setErrors(prev => ({ ...prev, steps: val && Number(val) < 1 ? 'Steps must be at least 1' : '' }));
+                        const errMsg = val && Number(val) < 1 ? 'Steps must be at least 1' : '';
+                        setErrors(prev => ({ ...prev, steps: errMsg }));
+                        if (errMsg) {
+                          setSnackbarMessage(`Binomial Steps (N): ${errMsg}`);
+                          setSnackbarOpen(true);
+                        }
                       }
                     }}
                     error={!!errors.steps}
@@ -415,6 +472,47 @@ const Calculator: React.FC = () => {
                       endAdornment: (
                         <InputAdornment position="end">
                           <Tooltip title="Number of steps for the binomial tree (N, at least 1)">
+                            <IconButton size="small">
+                              <InfoIcon />
+                            </IconButton>
+                          </Tooltip>
+                        </InputAdornment>
+                      ),
+                    }}
+                    sx={{ mt: 0 }}
+                  />
+                </Box>
+              )}
+
+              {/* Monte Carlo simulations input, shown only for monte-carlo model */}
+              {formData.pricingModel === 'monte-carlo' && (
+                <Box sx={{ position: 'relative' }}>
+                  <TextField
+                    required
+                    fullWidth
+                    label="Monte Carlo Simulations (M)"
+                    name="nbSimulations"
+                    type="number"
+                    value={formData.nbSimulations}
+                    onChange={e => {
+                      const val = e.target.value;
+                      if (/^\d*$/.test(val)) {
+                        setFormData(prev => ({ ...prev, nbSimulations: val }));
+                        const errMsg = val && Number(val) < 1 ? 'Simulations must be at least 1' : '';
+                        setErrors(prev => ({ ...prev, nbSimulations: errMsg }));
+                        if (errMsg) {
+                          setSnackbarMessage(`Monte Carlo Simulations (M): ${errMsg}`);
+                          setSnackbarOpen(true);
+                        }
+                      }
+                    }}
+                    error={!!errors.nbSimulations}
+                    helperText={errors.nbSimulations || 'Number of Monte Carlo simulations (at least 1)'}
+                    InputProps={{
+                      inputProps: { min: 1, step: 1, pattern: '[0-9]*', required: true },
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <Tooltip title="Number of Monte Carlo simulations (M, at least 1)">
                             <IconButton size="small">
                               <InfoIcon />
                             </IconButton>
@@ -494,12 +592,15 @@ const Calculator: React.FC = () => {
             </Button>
           </Box>
 
-          <Snackbar
-            open={snackbarOpen}
-            autoHideDuration={3000}
-            onClose={handleSnackbarClose}
-            message={snackbarMessage}
-          />
+          <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
+            <DialogTitle>Error</DialogTitle>
+            <DialogContent>
+              <Typography>{dialogMessage}</Typography>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={() => setDialogOpen(false)} color="primary">Close</Button>
+            </DialogActions>
+          </Dialog>
         </Paper>
       </Box>
     </>

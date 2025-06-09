@@ -25,7 +25,8 @@ interface LocationState {
   pricingModel: string;
   currency: string;
   result: OptionCalculationResult;
-  steps: string;
+  steps?: string;
+  nbSimulations?: string;
 }
 
 const Result: React.FC = () => {
@@ -42,6 +43,7 @@ const Result: React.FC = () => {
   };
 
   const isBinomial = state.pricingModel.toLowerCase().includes('binomial');
+  const isMonteCarlo = state.pricingModel.toLowerCase().includes('monte-carlo');
 
   return (
     <Box sx={{ p: 3, maxWidth: 800, mx: 'auto' }}>
@@ -84,6 +86,12 @@ const Result: React.FC = () => {
                   <TableRow>
                     <TableCell>Binomial Steps (N)</TableCell>
                     <TableCell colSpan={3}>{state.steps}</TableCell>
+                  </TableRow>
+                )}
+                {isMonteCarlo && (
+                  <TableRow>
+                    <TableCell>Monte Carlo Simulations (M)</TableCell>
+                    <TableCell colSpan={3}>{state.nbSimulations}</TableCell>
                   </TableRow>
                 )}
               </TableBody>
@@ -145,6 +153,20 @@ const Result: React.FC = () => {
               2. Leaf node payoff: At each leaf node, calculate the option payoff at maturity (Call: max(S-K, 0), Put: max(K-S, 0)).<br/>
               3. Backward induction: Recursively discount payoffs from the leaf nodes back to the root to obtain the present value of the option (V(0,0)).<br/>
               4. This calculation is for a {state.optionType === 'call' ? 'Call' : 'Put'} option.
+            </Typography>
+          </Box>
+        )}
+        {isMonteCarlo && (
+          <Box sx={{ mb: 3 }}>
+            <Typography variant="h6" gutterBottom>
+              Monte Carlo Model Explanation
+            </Typography>
+            <Typography variant="body1" gutterBottom>
+              1. The user specifies the number of simulations M.<br/>
+              2. The model generates M simulated price paths at maturity using the Black-Scholes process.<br/>
+              3. For each path, the payoff is calculated (Call: max(S-K, 0), Put: max(K-S, 0)).<br/>
+              4. The average payoff is discounted to present value to estimate the theoretical option price.<br/>
+              5. The user can choose to price a call or a put, and the correct payoff formula is used accordingly.
             </Typography>
           </Box>
         )}

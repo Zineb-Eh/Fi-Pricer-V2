@@ -10,6 +10,7 @@ from ..utils.security import oauth2_scheme
 from ..api.auth import get_current_user
 from ..models.black_scholes import BlackScholes, BlackScholesInput
 from ..models.binomial import Binomial, BinomialInput
+from ..models.monte_carlo import MonteCarlo, MonteCarloInput
 
 router = APIRouter()
 
@@ -23,8 +24,9 @@ class OptionInput(BaseModel):
     volatility: float
     option_type: Literal["call", "put"]
     currency: str
-    pricing_model: Literal["BlackScholes", "Binomial"]
-    steps: int | None = None  # 仅Binomial模型需要
+    pricing_model: Literal["BlackScholes", "Binomial", "MonteCarlo"]
+    steps: int | None = None  # Binomial only
+    nb_simulations: int | None = None  # MonteCarlo only
 
 class ImpliedVolatilityInput(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -87,6 +89,20 @@ async def calculate_option(
             q=0.0
         )
         price = Binomial.price_option(params, input_data.option_type)
+        greeks = None
+    elif input_data.pricing_model == "MonteCarlo":
+        if input_data.nb_simulations is None:
+            raise HTTPException(status_code=400, detail="nb_simulations (M) is required for MonteCarlo model")
+        params = MonteCarloInput(
+            S=input_data.underlying_price,
+            K=input_data.strike_price,
+            T=input_data.maturity,
+            r=input_data.risk_free_rate,
+            sigma=input_data.volatility,
+            M=input_data.nb_simulations,
+            q=0.0
+        )
+        price = MonteCarlo.price_option(params, input_data.option_type)
         greeks = None
     else:
         raise HTTPException(status_code=400, detail="Unknown pricing model")
