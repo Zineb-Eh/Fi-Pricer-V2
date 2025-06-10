@@ -13,6 +13,10 @@ from ..api.auth import get_current_user
 from ..models.black_scholes import BlackScholes, BlackScholesInput
 from ..models.binomial import Binomial, BinomialInput
 from ..models.monte_carlo import MonteCarlo, MonteCarloInput
+from ..models.black_scholes_batch import batch_black_scholes
+from ..models.binomial_batch import batch_binomial
+from ..models.monte_carlo_batch import batch_monte_carlo
+from ..models.allmodels_batch import batch_all_models
 
 router = APIRouter()
 
@@ -39,6 +43,10 @@ class ImpliedVolatilityInput(BaseModel):
     maturity: float
     risk_free_rate: float
     option_type: Literal["call", "put"]
+
+class BatchOptionInput(BaseModel):
+    batch: list
+    pricing_model: Literal["BlackScholes", "Binomial", "MonteCarlo", "All"]
 
 def calculate_implied_volatility(option_price, S, K, T, r, option_type, q=0.0):
     # 牛顿法求解隐含波动率
@@ -246,4 +254,28 @@ async def calculate_implied_volatility_endpoint(
     )
     return {
         "implied_volatility": implied_vol
-    } 
+    }
+
+@router.post("/batch-option")
+async def batch_calculate_option(
+    input_data: BatchOptionInput,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Session = Depends(get_db)
+):
+    """
+    Batch calculate option price for multiple rows
+    """
+    if input_data.pricing_model == "BlackScholes":
+        results = batch_black_scholes(input_data.batch)
+        return {"results": results}
+    elif input_data.pricing_model == "Binomial":
+        results = batch_binomial(input_data.batch)
+        return {"results": results}
+    elif input_data.pricing_model == "MonteCarlo":
+        results = batch_monte_carlo(input_data.batch)
+        return {"results": results}
+    elif input_data.pricing_model == "All":
+        results = batch_all_models(input_data.batch)
+        return results
+    else:
+        raise HTTPException(status_code=400, detail="Invalid pricing model for batch calculation") 

@@ -386,9 +386,11 @@ const Calculator: React.FC = () => {
       <Box sx={{ maxWidth: 800, mx: 'auto' }}>
         <Paper elevation={3} sx={{ p: 4 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-            <Typography component="h1" variant="h5">
-              Option Calculator
-            </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+              <Typography component="h1" variant="h5" sx={{ mr: 2 }}>
+                Option Calculator
+              </Typography>
+            </Box>
             <Stack direction="row" spacing={2} alignItems="center">
               <Tooltip title="Error submission count">
                 <Chip
@@ -702,6 +704,12 @@ const Calculator: React.FC = () => {
             </DialogActions>
           </Dialog>
         </Paper>
+      </Box>
+
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
+        <Button variant="contained" size="large" onClick={() => navigate('/batch-calculator')}>
+          Batch Calculator
+        </Button>
       </Box>
     </>
   );

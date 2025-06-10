@@ -131,4 +131,21 @@ export const calculateImpliedVolatility = async (input: ImpliedVolatilityInput):
     } catch (error) {
         throw new Error('Failed to calculate implied volatility');
     }
+};
+
+export interface BatchOptionInput {
+    batch: any[];
+    pricing_model: 'BlackScholes' | 'Binomial' | 'MonteCarlo' | 'All';
+}
+
+export const batchCalculateOption = async (input: BatchOptionInput): Promise<any> => {
+    try {
+        const response = await api.post(`/calculator/batch-option`, input);
+        return response.data;
+    } catch (error: any) {
+        if (error.response && error.response.data && error.response.data.detail) {
+            throw new Error(error.response.data.detail);
+        }
+        throw new Error('Failed to batch calculate option price');
+    }
 }; 

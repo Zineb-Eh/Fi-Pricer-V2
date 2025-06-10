@@ -1,7 +1,8 @@
 import React from 'react';
-import { BrowserRouter as Router } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { ThemeProvider, createTheme, CssBaseline } from '@mui/material';
 import AppRoutes from './routes';
+import BatchCalculator from './pages/BatchCalculator';
 
 const theme = createTheme({
   palette: {
@@ -19,7 +20,10 @@ const App: React.FC = () => {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Router>
-        <AppRoutes />
+        <Routes>
+          <Route path="/batch-calculator" element={<BatchCalculator />} />
+          <Route path="/*" element={<AppRoutes />} />
+        </Routes>
       </Router>
     </ThemeProvider>
   );
