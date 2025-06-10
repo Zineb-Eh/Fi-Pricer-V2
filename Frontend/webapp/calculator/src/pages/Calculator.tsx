@@ -42,10 +42,10 @@ interface CalculatorFormData {
   r: string;
   sigma: string;
   optionType: 'call' | 'put';
-  pricingModel: 'black-scholes' | 'binomial' | 'monte-carlo';
+  pricingModel: 'black-scholes' | 'binomial' | 'monte-carlo' | 'all';
   currency: string;
   steps?: string;
-  nbSimulations?: string; // Monte Carlo only
+  nbSimulations?: string;
 }
 
 const initialFormData: CalculatorFormData = {
@@ -153,7 +153,7 @@ const Calculator: React.FC = () => {
       [name]: value
     }));
 
-    // 新增：如果有错误，弹窗提示
+    // If there is an error, show a pop-up notification
     if (error) {
       setSnackbarMessage(`${getFieldLabel(name)}: ${error}`);
       setSnackbarOpen(true);
@@ -176,6 +176,13 @@ const Calculator: React.FC = () => {
             ...prev,
             pricingModel: value as 'monte-carlo',
             steps: '',
+          };
+        } else if (value === 'all') {
+          return {
+            ...prev,
+            pricingModel: value as 'all',
+            steps: '',
+            nbSimulations: '',
           };
         } else {
           return {
@@ -271,6 +278,14 @@ const Calculator: React.FC = () => {
     if (formData.pricingModel === 'monte-carlo' && (!formData.nbSimulations || isNaN(Number(formData.nbSimulations)) || Number(formData.nbSimulations) < 1)) {
       newErrors.nbSimulations = 'Simulations must be a positive integer';
     }
+    if (formData.pricingModel === 'all') {
+      if (!formData.steps || isNaN(Number(formData.steps)) || Number(formData.steps) < 1) {
+        newErrors.steps = 'Steps must be a positive integer';
+      }
+      if (!formData.nbSimulations || isNaN(Number(formData.nbSimulations)) || Number(formData.nbSimulations) < 1) {
+        newErrors.nbSimulations = 'Simulations must be a positive integer';
+      }
+    }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -308,6 +323,10 @@ const Calculator: React.FC = () => {
         requestBody.steps = Number(formData.steps);
       } else if (formData.pricingModel === 'monte-carlo') {
         requestBody.pricing_model = 'MonteCarlo';
+        requestBody.nb_simulations = Number(formData.nbSimulations);
+      } else if (formData.pricingModel === 'all') {
+        requestBody.pricing_model = 'All';
+        requestBody.steps = Number(formData.steps);
         requestBody.nb_simulations = Number(formData.nbSimulations);
       } else {
         requestBody.pricing_model = formData.pricingModel;
@@ -525,6 +544,86 @@ const Calculator: React.FC = () => {
                 </Box>
               )}
 
+              {/* Show both steps and nbSimulations input if pricingModel is 'all' */}
+              {formData.pricingModel === 'all' && (
+                <>
+                  <Box sx={{ position: 'relative' }}>
+                    <TextField
+                      required
+                      fullWidth
+                      label="Binomial Steps (N)"
+                      name="steps"
+                      type="number"
+                      value={formData.steps}
+                      onChange={e => {
+                        const val = e.target.value;
+                        if (/^\d*$/.test(val)) {
+                          setFormData(prev => ({ ...prev, steps: val }));
+                          const errMsg = val && Number(val) < 1 ? 'Steps must be at least 1' : '';
+                          setErrors(prev => ({ ...prev, steps: errMsg }));
+                          if (errMsg) {
+                            setSnackbarMessage(`Binomial Steps (N): ${errMsg}`);
+                            setSnackbarOpen(true);
+                          }
+                        }
+                      }}
+                      error={!!errors.steps}
+                      helperText={errors.steps || 'Number of steps for the binomial tree (at least 1)'}
+                      InputProps={{
+                        inputProps: { min: 1, step: 1, pattern: '[0-9]*', required: true },
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <Tooltip title="Number of steps for the binomial tree (N, at least 1)">
+                              <IconButton size="small">
+                                <InfoIcon />
+                              </IconButton>
+                            </Tooltip>
+                          </InputAdornment>
+                        ),
+                      }}
+                      sx={{ mt: 0 }}
+                    />
+                  </Box>
+                  <Box sx={{ position: 'relative' }}>
+                    <TextField
+                      required
+                      fullWidth
+                      label="Monte Carlo Simulations (M)"
+                      name="nbSimulations"
+                      type="number"
+                      value={formData.nbSimulations}
+                      onChange={e => {
+                        const val = e.target.value;
+                        if (/^\d*$/.test(val)) {
+                          setFormData(prev => ({ ...prev, nbSimulations: val }));
+                          const errMsg = val && Number(val) < 1 ? 'Simulations must be at least 1' : '';
+                          setErrors(prev => ({ ...prev, nbSimulations: errMsg }));
+                          if (errMsg) {
+                            setSnackbarMessage(`Monte Carlo Simulations (M): ${errMsg}`);
+                            setSnackbarOpen(true);
+                          }
+                        }
+                      }}
+                      error={!!errors.nbSimulations}
+                      helperText={errors.nbSimulations || 'Number of Monte Carlo simulations (at least 1)'}
+                      InputProps={{
+                        inputProps: { min: 1, step: 1, pattern: '[0-9]*', required: true },
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <Tooltip title="Number of Monte Carlo simulations (M, at least 1)">
+                              <IconButton size="small">
+                                <InfoIcon />
+                              </IconButton>
+                            </Tooltip>
+                          </InputAdornment>
+                        ),
+                      }}
+                      sx={{ mt: 0 }}
+                    />
+                  </Box>
+                </>
+              )}
+
               {/* Option type selection */}
               <Box sx={{ gridColumn: { xs: '1', md: '1 / -1' } }}>
                 <ToggleButtonGroup
@@ -555,6 +654,7 @@ const Calculator: React.FC = () => {
                   <MenuItem value="black-scholes">Black-Scholes</MenuItem>
                   <MenuItem value="binomial">Binomial</MenuItem>
                   <MenuItem value="monte-carlo">Monte Carlo</MenuItem>
+                  <MenuItem value="all">All</MenuItem>
                 </Select>
               </FormControl>
 

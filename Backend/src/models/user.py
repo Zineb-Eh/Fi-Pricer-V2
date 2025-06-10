@@ -7,5 +7,5 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String, unique=True, index=True)
     email = Column(String, unique=True, index=True)
-    password = Column(String)  # 直接存储密码，不加密
+    password = Column(String)  # Store password directly, not encrypted
     is_active = Column(Boolean, default=True) 

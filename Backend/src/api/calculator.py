@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict
+import time
 
 from ..database.database import get_db
 from ..models.user import User
@@ -24,7 +25,7 @@ class OptionInput(BaseModel):
     volatility: float
     option_type: Literal["call", "put"]
     currency: str
-    pricing_model: Literal["BlackScholes", "Binomial", "MonteCarlo"]
+    pricing_model: Literal["BlackScholes", "Binomial", "MonteCarlo", "All"]
     steps: int | None = None  # Binomial only
     nb_simulations: int | None = None  # MonteCarlo only
 
@@ -76,6 +77,15 @@ async def calculate_option(
         else:
             price = BlackScholes.price_put(params)
         greeks = BlackScholes.calculate_greeks(params, input_data.option_type)
+        return {
+            "price": price,
+            "delta": greeks["delta"] if greeks else None,
+            "gamma": greeks["gamma"] if greeks else None,
+            "theta": greeks["theta"] if greeks else None,
+            "vega": greeks["vega"] if greeks else None,
+            "rho": greeks["rho"] if greeks else None,
+            "currency": input_data.currency
+        }
     elif input_data.pricing_model == "Binomial":
         if input_data.steps is None:
             raise HTTPException(status_code=400, detail="steps (N) is required for Binomial model")
@@ -90,6 +100,15 @@ async def calculate_option(
         )
         price = Binomial.price_option(params, input_data.option_type)
         greeks = None
+        return {
+            "price": price,
+            "delta": greeks["delta"] if greeks else None,
+            "gamma": greeks["gamma"] if greeks else None,
+            "theta": greeks["theta"] if greeks else None,
+            "vega": greeks["vega"] if greeks else None,
+            "rho": greeks["rho"] if greeks else None,
+            "currency": input_data.currency
+        }
     elif input_data.pricing_model == "MonteCarlo":
         if input_data.nb_simulations is None:
             raise HTTPException(status_code=400, detail="nb_simulations (M) is required for MonteCarlo model")
@@ -104,17 +123,97 @@ async def calculate_option(
         )
         price = MonteCarlo.price_option(params, input_data.option_type)
         greeks = None
+        return {
+            "price": price,
+            "delta": greeks["delta"] if greeks else None,
+            "gamma": greeks["gamma"] if greeks else None,
+            "theta": greeks["theta"] if greeks else None,
+            "vega": greeks["vega"] if greeks else None,
+            "rho": greeks["rho"] if greeks else None,
+            "currency": input_data.currency
+        }
+    elif input_data.pricing_model == "All":
+        # Calculate all three models and measure time
+        results = {}
+        # Black-Scholes
+        t0 = time.perf_counter()
+        bs_params = BlackScholesInput(
+            S=input_data.underlying_price,
+            K=input_data.strike_price,
+            T=input_data.maturity,
+            r=input_data.risk_free_rate,
+            sigma=input_data.volatility,
+            q=0.0
+        )
+        if input_data.option_type == "call":
+            bs_price = BlackScholes.price_call(bs_params)
+        else:
+            bs_price = BlackScholes.price_put(bs_params)
+        bs_greeks = BlackScholes.calculate_greeks(bs_params, input_data.option_type)
+        t1 = time.perf_counter()
+        results["BlackScholes"] = {
+            "price": bs_price,
+            "delta": bs_greeks["delta"],
+            "gamma": bs_greeks["gamma"],
+            "theta": bs_greeks["theta"],
+            "vega": bs_greeks["vega"],
+            "rho": bs_greeks["rho"],
+            "currency": input_data.currency,
+            "time": t1 - t0
+        }
+        # Binomial
+        if input_data.steps is None:
+            raise HTTPException(status_code=400, detail="steps (N) is required for Binomial model")
+        t2 = time.perf_counter()
+        bin_params = BinomialInput(
+            S=input_data.underlying_price,
+            K=input_data.strike_price,
+            T=input_data.maturity,
+            r=input_data.risk_free_rate,
+            sigma=input_data.volatility,
+            N=input_data.steps,
+            q=0.0
+        )
+        bin_price = Binomial.price_option(bin_params, input_data.option_type)
+        t3 = time.perf_counter()
+        results["Binomial"] = {
+            "price": bin_price,
+            "delta": None,
+            "gamma": None,
+            "theta": None,
+            "vega": None,
+            "rho": None,
+            "currency": input_data.currency,
+            "time": t3 - t2
+        }
+        # Monte Carlo
+        if input_data.nb_simulations is None:
+            raise HTTPException(status_code=400, detail="nb_simulations (M) is required for MonteCarlo model")
+        t4 = time.perf_counter()
+        mc_params = MonteCarloInput(
+            S=input_data.underlying_price,
+            K=input_data.strike_price,
+            T=input_data.maturity,
+            r=input_data.risk_free_rate,
+            sigma=input_data.volatility,
+            M=input_data.nb_simulations,
+            q=0.0
+        )
+        mc_price = MonteCarlo.price_option(mc_params, input_data.option_type)
+        t5 = time.perf_counter()
+        results["MonteCarlo"] = {
+            "price": mc_price,
+            "delta": None,
+            "gamma": None,
+            "theta": None,
+            "vega": None,
+            "rho": None,
+            "currency": input_data.currency,
+            "time": t5 - t4
+        }
+        return results
     else:
         raise HTTPException(status_code=400, detail="Unknown pricing model")
-    return {
-        "price": price,
-        "delta": greeks["delta"] if greeks else None,
-        "gamma": greeks["gamma"] if greeks else None,
-        "theta": greeks["theta"] if greeks else None,
-        "vega": greeks["vega"] if greeks else None,
-        "rho": greeks["rho"] if greeks else None,
-        "currency": input_data.currency
-    }
 
 @router.post("/implied-volatility")
 async def calculate_implied_volatility_endpoint(
