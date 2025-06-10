@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from ..database.database import get_db
 from ..models.user import User
@@ -133,84 +134,95 @@ async def calculate_option(
             "currency": input_data.currency
         }
     elif input_data.pricing_model == "All":
-        # Calculate all three models and measure time
+        # Calculate all three models in parallel and measure time
         results = {}
-        # Black-Scholes
-        t0 = time.perf_counter()
-        bs_params = BlackScholesInput(
-            S=input_data.underlying_price,
-            K=input_data.strike_price,
-            T=input_data.maturity,
-            r=input_data.risk_free_rate,
-            sigma=input_data.volatility,
-            q=0.0
-        )
-        if input_data.option_type == "call":
-            bs_price = BlackScholes.price_call(bs_params)
-        else:
-            bs_price = BlackScholes.price_put(bs_params)
-        bs_greeks = BlackScholes.calculate_greeks(bs_params, input_data.option_type)
-        t1 = time.perf_counter()
-        results["BlackScholes"] = {
-            "price": bs_price,
-            "delta": bs_greeks["delta"],
-            "gamma": bs_greeks["gamma"],
-            "theta": bs_greeks["theta"],
-            "vega": bs_greeks["vega"],
-            "rho": bs_greeks["rho"],
-            "currency": input_data.currency,
-            "time": t1 - t0
-        }
-        # Binomial
-        if input_data.steps is None:
-            raise HTTPException(status_code=400, detail="steps (N) is required for Binomial model")
-        t2 = time.perf_counter()
-        bin_params = BinomialInput(
-            S=input_data.underlying_price,
-            K=input_data.strike_price,
-            T=input_data.maturity,
-            r=input_data.risk_free_rate,
-            sigma=input_data.volatility,
-            N=input_data.steps,
-            q=0.0
-        )
-        bin_price = Binomial.price_option(bin_params, input_data.option_type)
-        t3 = time.perf_counter()
-        results["Binomial"] = {
-            "price": bin_price,
-            "delta": None,
-            "gamma": None,
-            "theta": None,
-            "vega": None,
-            "rho": None,
-            "currency": input_data.currency,
-            "time": t3 - t2
-        }
-        # Monte Carlo
-        if input_data.nb_simulations is None:
-            raise HTTPException(status_code=400, detail="nb_simulations (M) is required for MonteCarlo model")
-        t4 = time.perf_counter()
-        mc_params = MonteCarloInput(
-            S=input_data.underlying_price,
-            K=input_data.strike_price,
-            T=input_data.maturity,
-            r=input_data.risk_free_rate,
-            sigma=input_data.volatility,
-            M=input_data.nb_simulations,
-            q=0.0
-        )
-        mc_price = MonteCarlo.price_option(mc_params, input_data.option_type)
-        t5 = time.perf_counter()
-        results["MonteCarlo"] = {
-            "price": mc_price,
-            "delta": None,
-            "gamma": None,
-            "theta": None,
-            "vega": None,
-            "rho": None,
-            "currency": input_data.currency,
-            "time": t5 - t4
-        }
+        errors = []
+        def calc_bs():
+            t0 = time.perf_counter()
+            bs_params = BlackScholesInput(
+                S=input_data.underlying_price,
+                K=input_data.strike_price,
+                T=input_data.maturity,
+                r=input_data.risk_free_rate,
+                sigma=input_data.volatility,
+                q=0.0
+            )
+            if input_data.option_type == "call":
+                bs_price = BlackScholes.price_call(bs_params)
+            else:
+                bs_price = BlackScholes.price_put(bs_params)
+            bs_greeks = BlackScholes.calculate_greeks(bs_params, input_data.option_type)
+            t1 = time.perf_counter()
+            return {
+                "price": bs_price,
+                "delta": bs_greeks["delta"],
+                "gamma": bs_greeks["gamma"],
+                "theta": bs_greeks["theta"],
+                "vega": bs_greeks["vega"],
+                "rho": bs_greeks["rho"],
+                "currency": input_data.currency,
+                "time": t1 - t0
+            }
+        def calc_binomial():
+            if input_data.steps is None:
+                raise HTTPException(status_code=400, detail="steps (N) is required for Binomial model")
+            t2 = time.perf_counter()
+            bin_params = BinomialInput(
+                S=input_data.underlying_price,
+                K=input_data.strike_price,
+                T=input_data.maturity,
+                r=input_data.risk_free_rate,
+                sigma=input_data.volatility,
+                N=input_data.steps,
+                q=0.0
+            )
+            bin_price = Binomial.price_option(bin_params, input_data.option_type)
+            t3 = time.perf_counter()
+            return {
+                "price": bin_price,
+                "delta": None,
+                "gamma": None,
+                "theta": None,
+                "vega": None,
+                "rho": None,
+                "currency": input_data.currency,
+                "time": t3 - t2
+            }
+        def calc_mc():
+            if input_data.nb_simulations is None:
+                raise HTTPException(status_code=400, detail="nb_simulations (M) is required for MonteCarlo model")
+            t4 = time.perf_counter()
+            mc_params = MonteCarloInput(
+                S=input_data.underlying_price,
+                K=input_data.strike_price,
+                T=input_data.maturity,
+                r=input_data.risk_free_rate,
+                sigma=input_data.volatility,
+                M=input_data.nb_simulations,
+                q=0.0
+            )
+            mc_price = MonteCarlo.price_option(mc_params, input_data.option_type)
+            t5 = time.perf_counter()
+            return {
+                "price": mc_price,
+                "delta": None,
+                "gamma": None,
+                "theta": None,
+                "vega": None,
+                "rho": None,
+                "currency": input_data.currency,
+                "time": t5 - t4
+            }
+        with ThreadPoolExecutor(max_workers=3) as executor:
+            future_bs = executor.submit(calc_bs)
+            future_bin = executor.submit(calc_binomial)
+            future_mc = executor.submit(calc_mc)
+            try:
+                results["BlackScholes"] = future_bs.result()
+                results["Binomial"] = future_bin.result()
+                results["MonteCarlo"] = future_mc.result()
+            except Exception as e:
+                raise HTTPException(status_code=500, detail=f"Parallel pricing error: {str(e)}")
         return results
     else:
         raise HTTPException(status_code=400, detail="Unknown pricing model")
