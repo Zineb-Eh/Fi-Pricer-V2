@@ -56,36 +56,36 @@ const Result: React.FC = () => {
   const allResult = isAll ? (state.result as unknown as AllResult) : undefined;
 
   return (
-    <Box sx={{ p: 3, maxWidth: 800, mx: 'auto' }}>
-      <Paper elevation={3} sx={{ p: 3 }}>
-        <Typography variant="h4" gutterBottom>
+    <Box sx={{ p: { xs: 1, sm: 3 }, maxWidth: 800, mx: 'auto', bgcolor: '#f8fafc', minHeight: '100vh' }}>
+      <Paper elevation={4} sx={{ p: { xs: 2, sm: 4 }, borderRadius: 4, boxShadow: 3 }}>
+        <Typography variant="h4" gutterBottom sx={{ fontWeight: 700, letterSpacing: 1, mb: 3 }}>
           Calculation Results
         </Typography>
 
         <Box sx={{ mb: 3 }}>
-          <Typography variant="h6" gutterBottom>
+          <Typography variant="h6" gutterBottom sx={{ borderLeft: '4px solid #1976d2', pl: 1, fontWeight: 700 }}>
             Input Parameters
           </Typography>
           <TableContainer>
             <Table>
               <TableBody>
                 <TableRow>
-                  <TableCell>Underlying Price</TableCell>
-                  <TableCell>{state.S}</TableCell>
-                  <TableCell>Strike Price</TableCell>
-                  <TableCell>{state.K}</TableCell>
+                  <TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8', width: 160 }}>Underlying Price</TableCell>
+                  <TableCell sx={{ fontFamily: 'monospace', bgcolor: '#e3f2fd' }}>{state.S}</TableCell>
+                  <TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8', width: 160 }}>Strike Price</TableCell>
+                  <TableCell sx={{ fontFamily: 'monospace', bgcolor: '#e3f2fd' }}>{state.K}</TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell>Time to Maturity</TableCell>
-                  <TableCell>{state.T} years</TableCell>
-                  <TableCell>Risk-free Rate</TableCell>
-                  <TableCell>{(parseFloat(state.r) * 100).toFixed(2)}%</TableCell>
+                  <TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Time to Maturity</TableCell>
+                  <TableCell sx={{ fontFamily: 'monospace', bgcolor: '#e3f2fd' }}>{state.T} years</TableCell>
+                  <TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Risk-free Rate</TableCell>
+                  <TableCell sx={{ fontFamily: 'monospace', bgcolor: '#e3f2fd' }}>{(parseFloat(state.r) * 100).toFixed(2)}%</TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell>Volatility</TableCell>
-                  <TableCell>{(parseFloat(state.sigma) * 100).toFixed(2)}%</TableCell>
-                  <TableCell>Option Type</TableCell>
-                  <TableCell>
+                  <TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Volatility</TableCell>
+                  <TableCell sx={{ fontFamily: 'monospace', bgcolor: '#e3f2fd' }}>{(parseFloat(state.sigma) * 100).toFixed(2)}%</TableCell>
+                  <TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Option Type</TableCell>
+                  <TableCell sx={{ fontFamily: 'monospace', bgcolor: '#e3f2fd' }}>
                     <Chip 
                       label={state.optionType.toUpperCase()} 
                       color={state.optionType === 'call' ? 'success' : 'error'}
@@ -94,25 +94,25 @@ const Result: React.FC = () => {
                 </TableRow>
                 {isBinomial && (
                   <TableRow>
-                    <TableCell>Binomial Steps (N)</TableCell>
-                    <TableCell colSpan={3}>{state.steps}</TableCell>
+                    <TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Binomial Steps (N)</TableCell>
+                    <TableCell colSpan={3} sx={{ fontFamily: 'monospace', bgcolor: '#e3f2fd' }}>{state.steps}</TableCell>
                   </TableRow>
                 )}
                 {isMonteCarlo && (
                   <TableRow>
-                    <TableCell>Monte Carlo Simulations (M)</TableCell>
-                    <TableCell colSpan={3}>{state.nbSimulations}</TableCell>
+                    <TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Monte Carlo Simulations (M)</TableCell>
+                    <TableCell colSpan={3} sx={{ fontFamily: 'monospace', bgcolor: '#e3f2fd' }}>{state.nbSimulations}</TableCell>
                   </TableRow>
                 )}
                 {isAll && (
                   <>
                     <TableRow>
-                      <TableCell>Binomial Steps (N)</TableCell>
-                      <TableCell colSpan={3}>{state.steps}</TableCell>
+                      <TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Binomial Steps (N)</TableCell>
+                      <TableCell colSpan={3} sx={{ fontFamily: 'monospace', bgcolor: '#e3f2fd' }}>{state.steps}</TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell>Monte Carlo Simulations (M)</TableCell>
-                      <TableCell colSpan={3}>{state.nbSimulations}</TableCell>
+                      <TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Monte Carlo Simulations (M)</TableCell>
+                      <TableCell colSpan={3} sx={{ fontFamily: 'monospace', bgcolor: '#e3f2fd' }}>{state.nbSimulations}</TableCell>
                     </TableRow>
                   </>
                 )}
@@ -125,87 +125,87 @@ const Result: React.FC = () => {
         {isAll ? (
           <>
             <Box sx={{ mb: 3 }}>
-              <Typography variant="h6" gutterBottom>
+              <Typography variant="h6" gutterBottom sx={{ borderLeft: '4px solid #1976d2', pl: 1, fontWeight: 700 }}>
                 Black-Scholes Result
               </Typography>
               <TableContainer>
                 <Table>
                   <TableBody>
                     <TableRow>
-                      <TableCell>Option Price (V(0,0))</TableCell>
-                      <TableCell>{formatNumber(allResult?.BlackScholes.price)} {allResult?.BlackScholes.currency}</TableCell>
+                      <TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8', width: 180 }}>Option Price (V(0,0))</TableCell>
+                      <TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{formatNumber(allResult?.BlackScholes.price)} {allResult?.BlackScholes.currency}</TableCell>
                     </TableRow>
-                    <TableRow><TableCell>Delta</TableCell><TableCell>{formatNumber(allResult?.BlackScholes.delta)}</TableCell></TableRow>
-                    <TableRow><TableCell>Gamma</TableCell><TableCell>{formatNumber(allResult?.BlackScholes.gamma)}</TableCell></TableRow>
-                    <TableRow><TableCell>Theta</TableCell><TableCell>{formatNumber(allResult?.BlackScholes.theta)}</TableCell></TableRow>
-                    <TableRow><TableCell>Vega</TableCell><TableCell>{formatNumber(allResult?.BlackScholes.vega)}</TableCell></TableRow>
-                    <TableRow><TableCell>Rho</TableCell><TableCell>{formatNumber(allResult?.BlackScholes.rho)}</TableCell></TableRow>
-                    <TableRow><TableCell>Computation Time (s)</TableCell><TableCell>{allResult?.BlackScholes.time.toFixed(6)}</TableCell></TableRow>
+                    <TableRow><TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Delta</TableCell><TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{formatNumber(allResult?.BlackScholes.delta)}</TableCell></TableRow>
+                    <TableRow><TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Gamma</TableCell><TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{formatNumber(allResult?.BlackScholes.gamma)}</TableCell></TableRow>
+                    <TableRow><TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Theta</TableCell><TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{formatNumber(allResult?.BlackScholes.theta)}</TableCell></TableRow>
+                    <TableRow><TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Vega</TableCell><TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{formatNumber(allResult?.BlackScholes.vega)}</TableCell></TableRow>
+                    <TableRow><TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Rho</TableCell><TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{formatNumber(allResult?.BlackScholes.rho)}</TableCell></TableRow>
+                    <TableRow><TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Computation Time (s)</TableCell><TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{allResult?.BlackScholes.time.toFixed(6)}</TableCell></TableRow>
                   </TableBody>
                 </Table>
               </TableContainer>
             </Box>
             <Box sx={{ mb: 3 }}>
-              <Typography variant="h6" gutterBottom>
+              <Typography variant="h6" gutterBottom sx={{ borderLeft: '4px solid #43a047', pl: 1, fontWeight: 700 }}>
                 Binomial Result
               </Typography>
               <TableContainer>
                 <Table>
                   <TableBody>
                     <TableRow>
-                      <TableCell>Option Price (V(0,0))</TableCell>
-                      <TableCell>{formatNumber(allResult?.Binomial.price)} {allResult?.Binomial.currency}</TableCell>
+                      <TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8', width: 180 }}>Option Price (V(0,0))</TableCell>
+                      <TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{formatNumber(allResult?.Binomial.price)} {allResult?.Binomial.currency}</TableCell>
                     </TableRow>
-                    <TableRow><TableCell>Computation Time (s)</TableCell><TableCell>{allResult?.Binomial.time.toFixed(6)}</TableCell></TableRow>
+                    <TableRow><TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Computation Time (s)</TableCell><TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{allResult?.Binomial.time.toFixed(6)}</TableCell></TableRow>
                   </TableBody>
                 </Table>
               </TableContainer>
             </Box>
             <Box sx={{ mb: 3 }}>
-              <Typography variant="h6" gutterBottom>
+              <Typography variant="h6" gutterBottom sx={{ borderLeft: '4px solid #ff9800', pl: 1, fontWeight: 700 }}>
                 Monte Carlo Result
               </Typography>
               <TableContainer>
                 <Table>
                   <TableBody>
                     <TableRow>
-                      <TableCell>Option Price (V(0,0))</TableCell>
-                      <TableCell>{formatNumber(allResult?.MonteCarlo.price)} {allResult?.MonteCarlo.currency}</TableCell>
+                      <TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8', width: 180 }}>Option Price (V(0,0))</TableCell>
+                      <TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{formatNumber(allResult?.MonteCarlo.price)} {allResult?.MonteCarlo.currency}</TableCell>
                     </TableRow>
-                    <TableRow><TableCell>Computation Time (s)</TableCell><TableCell>{allResult?.MonteCarlo.time.toFixed(6)}</TableCell></TableRow>
+                    <TableRow><TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Computation Time (s)</TableCell><TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{allResult?.MonteCarlo.time.toFixed(6)}</TableCell></TableRow>
                   </TableBody>
                 </Table>
               </TableContainer>
             </Box>
-            <Button variant="contained" onClick={handleBack}>
+            <Button variant="contained" onClick={handleBack} sx={{ borderRadius: 3, fontWeight: 700, background: 'linear-gradient(90deg, #1976d2 0%, #43a047 100%)', letterSpacing: 1, px: 4, py: 1.2, '&:hover': { background: 'linear-gradient(90deg, #1565c0 0%, #388e3c 100%)' } }}>
               Back to Calculator
             </Button>
           </>
         ) : (
           <>
             <Box sx={{ mb: 3 }}>
-              <Typography variant="h6" gutterBottom>
+              <Typography variant="h6" gutterBottom sx={{ borderLeft: '4px solid #1976d2', pl: 1, fontWeight: 700 }}>
                 Results
               </Typography>
               <TableContainer>
                 <Table>
                   <TableHead>
                     <TableRow>
-                      <TableCell>Metric</TableCell>
-                      <TableCell>Value</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: '#607d8b', bgcolor: '#f0f4f8', width: 160 }}>Metric</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: '#607d8b', bgcolor: '#f0f4f8' }}>Value</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
                     <TableRow>
-                      <TableCell>Option Price (V(0,0))</TableCell>
-                      <TableCell>{formatNumber(state.result.price)} {state.result.currency}</TableCell>
+                      <TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Option Price (V(0,0))</TableCell>
+                      <TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{formatNumber(state.result.price)} {state.result.currency}</TableCell>
                     </TableRow>
                     {!isBinomial && <>
-                      <TableRow><TableCell>Delta</TableCell><TableCell>{formatNumber(state.result.delta)}</TableCell></TableRow>
-                      <TableRow><TableCell>Gamma</TableCell><TableCell>{formatNumber(state.result.gamma)}</TableCell></TableRow>
-                      <TableRow><TableCell>Theta</TableCell><TableCell>{formatNumber(state.result.theta)}</TableCell></TableRow>
-                      <TableRow><TableCell>Vega</TableCell><TableCell>{formatNumber(state.result.vega)}</TableCell></TableRow>
-                      <TableRow><TableCell>Rho</TableCell><TableCell>{formatNumber(state.result.rho)}</TableCell></TableRow>
+                      <TableRow><TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Delta</TableCell><TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{formatNumber(state.result.delta)}</TableCell></TableRow>
+                      <TableRow><TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Gamma</TableCell><TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{formatNumber(state.result.gamma)}</TableCell></TableRow>
+                      <TableRow><TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Theta</TableCell><TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{formatNumber(state.result.theta)}</TableCell></TableRow>
+                      <TableRow><TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Vega</TableCell><TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{formatNumber(state.result.vega)}</TableCell></TableRow>
+                      <TableRow><TableCell sx={{ fontWeight: 600, color: '#607d8b', bgcolor: '#f0f4f8' }}>Rho</TableCell><TableCell sx={{ fontFamily: 'monospace', color: '#263238', bgcolor: '#e3f2fd' }}>{formatNumber(state.result.rho)}</TableCell></TableRow>
                     </>}
                   </TableBody>
                 </Table>
@@ -213,7 +213,7 @@ const Result: React.FC = () => {
             </Box>
             {isBinomial && (
               <Box sx={{ mb: 3 }}>
-                <Typography variant="h6" gutterBottom>
+                <Typography variant="h6" gutterBottom sx={{ borderLeft: '4px solid #43a047', pl: 1, fontWeight: 700 }}>
                   Binomial Model Explanation
                 </Typography>
                 <Typography variant="body1" gutterBottom>
@@ -226,7 +226,7 @@ const Result: React.FC = () => {
             )}
             {isMonteCarlo && (
               <Box sx={{ mb: 3 }}>
-                <Typography variant="h6" gutterBottom>
+                <Typography variant="h6" gutterBottom sx={{ borderLeft: '4px solid #ff9800', pl: 1, fontWeight: 700 }}>
                   Monte Carlo Model Explanation
                 </Typography>
                 <Typography variant="body1" gutterBottom>
@@ -238,7 +238,7 @@ const Result: React.FC = () => {
                 </Typography>
               </Box>
             )}
-            <Button variant="contained" onClick={handleBack}>
+            <Button variant="contained" onClick={handleBack} sx={{ borderRadius: 3, fontWeight: 700, background: 'linear-gradient(90deg, #1976d2 0%, #43a047 100%)', letterSpacing: 1, px: 4, py: 1.2, '&:hover': { background: 'linear-gradient(90deg, #1565c0 0%, #388e3c 100%)' } }}>
               Back to Calculator
             </Button>
           </>

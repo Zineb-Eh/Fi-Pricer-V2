@@ -396,11 +396,11 @@ const Calculator: React.FC = () => {
   return (
     <>
       <SessionManager isAuthenticated={isAuthenticated} />
-      <Box sx={{ maxWidth: 800, mx: 'auto' }}>
-        <Paper elevation={3} sx={{ p: 4 }}>
+      <Box sx={{ maxWidth: 800, mx: 'auto', bgcolor: '#f8fafc', minHeight: '100vh', p: { xs: 1, sm: 3 } }}>
+        <Paper elevation={4} sx={{ p: { xs: 2, sm: 4 }, borderRadius: 4, boxShadow: 3 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
-              <Typography component="h1" variant="h5" sx={{ mr: 2 }}>
+              <Typography component="h1" variant="h5" sx={{ mr: 2, fontWeight: 700, letterSpacing: 1 }}>
                 Option Calculator
               </Typography>
             </Box>
@@ -442,7 +442,10 @@ const Calculator: React.FC = () => {
           </Box>
           
           <Box component="form" onSubmit={handleSubmit} sx={{ mt: 3 }}>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: 3 }}>
+            <Typography variant="h6" sx={{ borderLeft: '4px solid #1976d2', pl: 1, fontWeight: 700, mb: 2 }}>
+              Input Parameters
+            </Typography>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: 3, bgcolor: '#f4f7fa', borderRadius: 3, p: 2, mb: 3 }}>
               {/* Numerical input fields */}
               {['S', 'K', 'T', 'r', 'sigma'].map((field) => (
                 <Box key={field} sx={{ position: 'relative' }}>
@@ -706,11 +709,16 @@ const Calculator: React.FC = () => {
               type="submit"
               fullWidth
               variant="contained"
-              sx={{ mt: 3 }}
+              sx={{ mt: 3, borderRadius: 3, fontWeight: 700, background: 'linear-gradient(90deg, #1976d2 0%, #43a047 100%)', letterSpacing: 1, px: 4, py: 1.2, '&:hover': { background: 'linear-gradient(90deg, #1565c0 0%, #388e3c 100%)' } }}
               disabled={isSubmitDisabled || !isFormValid()}
             >
               Calculate
             </Button>
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
+              <Button variant="contained" size="large" onClick={() => navigate('/batch-calculator')} sx={{ borderRadius: 3, fontWeight: 700, background: 'linear-gradient(90deg, #1976d2 0%, #43a047 100%)', letterSpacing: 1, px: 4, py: 1.2, '&:hover': { background: 'linear-gradient(90deg, #1565c0 0%, #388e3c 100%)' } }}>
+                Batch Calculator
+              </Button>
+            </Box>
           </Box>
 
           <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
@@ -723,12 +731,6 @@ const Calculator: React.FC = () => {
             </DialogActions>
           </Dialog>
         </Paper>
-      </Box>
-
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
-        <Button variant="contained" size="large" onClick={() => navigate('/batch-calculator')}>
-          Batch Calculator
-        </Button>
       </Box>
     </>
   );

@@ -22,6 +22,17 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import { Bar } from 'react-chartjs-2';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip as ChartTooltip,
+  Legend
+} from 'chart.js';
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, ChartTooltip, Legend);
 
 const SimulationHistory: React.FC = () => {
   const navigate = useNavigate();
@@ -30,6 +41,7 @@ const SimulationHistory: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [viewRow, setViewRow] = useState<any | null>(null);
+  const [showErrorPlot, setShowErrorPlot] = useState(false);
 
   const fetchHistory = async () => {
     setLoading(true);
@@ -50,7 +62,7 @@ const SimulationHistory: React.FC = () => {
 
   const handleLogout = () => {
     localStorage.removeItem('token');
-    navigate('/login');
+    window.location.href = '/login';
   };
 
   const handleDelete = async (id: number) => {
@@ -61,6 +73,25 @@ const SimulationHistory: React.FC = () => {
     } catch (err: any) {
       setError(err.message || 'Delete failed');
     }
+  };
+
+  // 新增递归渲染函数
+  const renderValue = (value: any) => {
+    if (value && typeof value === 'object') {
+      return (
+        <Table size="small" sx={{ mb: 1, ml: 2, background: '#fafafa' }}>
+          <TableBody>
+            {Object.entries(value).map(([k, v]) => (
+              <TableRow key={k}>
+                <TableCell>{k}</TableCell>
+                <TableCell>{renderValue(v)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      );
+    }
+    return String(value);
   };
 
   return (
@@ -135,39 +166,106 @@ const SimulationHistory: React.FC = () => {
         </DialogActions>
       </Dialog>
       <Dialog open={!!viewRow} onClose={() => setViewRow(null)} maxWidth="md" fullWidth>
-        <DialogTitle>Simulation Details</DialogTitle>
-        <DialogContent>
+        <DialogTitle sx={{ fontWeight: 700, fontSize: 22, letterSpacing: 1, bgcolor: '#f4f7fa', borderBottom: '1px solid #e0e3e7' }}>
+          Simulation Details
+        </DialogTitle>
+        <DialogContent sx={{ p: { xs: 1, sm: 4 }, bgcolor: '#f8fafc' }}>
           {viewRow && (
             <>
-              <Typography variant="subtitle1" sx={{ mt: 1 }}>Input Parameters</Typography>
-              <Table size="small">
-                <TableBody>
-                  {Object.entries(viewRow.input_params || {}).map(([key, value]) => (
-                    <TableRow key={key}>
-                      <TableCell>{key}</TableCell>
-                      <TableCell>{String(value)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-              <Typography variant="subtitle1" sx={{ mt: 2 }}>Result</Typography>
-              <Table size="small">
-                <TableBody>
-                  {Object.entries(viewRow.result || {}).map(([key, value]) => (
-                    <TableRow key={key}>
-                      <TableCell>{key}</TableCell>
-                      <TableCell>{String(value)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <Typography variant="h6" fontWeight="bold" gutterBottom sx={{ borderLeft: '4px solid #1976d2', pl: 1, mb: 2 }}>
+                Input Parameters
+              </Typography>
+              <Paper variant="outlined" sx={{ mb: 4, p: 2, bgcolor: '#f4f7fa', borderRadius: 3, boxShadow: 0 }}>
+                <Table size="small">
+                  <TableBody>
+                    {Object.entries(viewRow.input_params || {}).map(([key, value]) => (
+                      <TableRow key={key}>
+                        <TableCell align="right" sx={{ fontWeight: 600, color: '#607d8b', width: 160, bgcolor: '#f0f4f8', borderRadius: 1 }}>{key}</TableCell>
+                        <TableCell align="left" sx={{ fontFamily: 'monospace', bgcolor: '#e3f2fd', borderRadius: 1 }}>{String(value)}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </Paper>
+              <Typography variant="h6" fontWeight="bold" gutterBottom sx={{ borderLeft: '4px solid #43a047', pl: 1, mb: 2 }}>
+                Result
+              </Typography>
+              <Box>
+                {['black_scholes', 'binomial', 'monte_carlo'].map((model, idx) => (
+                  viewRow.result && viewRow.result[model] && (
+                    <Paper key={model} variant="outlined" sx={{ mb: 3, p: 2.5, borderRadius: 3, boxShadow: 2, borderLeft: `6px solid ${idx === 0 ? '#1976d2' : idx === 1 ? '#43a047' : '#ff9800'}` }}>
+                      <Typography variant="subtitle1" fontWeight="bold" sx={{ color: idx === 0 ? '#1976d2' : idx === 1 ? '#43a047' : '#ff9800', mb: 1, letterSpacing: 1 }}>
+                        {model.replace('_', ' ').toUpperCase()}
+                      </Typography>
+                      <Table size="small">
+                        <TableBody>
+                          {Object.entries(viewRow.result[model]).map(([k, v]) => (
+                            <TableRow key={k}>
+                              <TableCell align="right" sx={{ color: 'text.secondary', width: 120, fontWeight: 500 }}>{k}</TableCell>
+                              <TableCell align="left" sx={{ fontFamily: 'monospace', color: '#263238' }}>
+                                {typeof v === 'number' ? v.toFixed(4) : String(v).length > 18 ? String(v).slice(0, 16) + '…' : String(v)}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </Paper>
+                  )
+                ))}
+              </Box>
+              {/* Error Plot 按钮 */}
+              {viewRow.result && viewRow.result.black_scholes && viewRow.result.binomial && viewRow.result.monte_carlo && (
+                <Button
+                  variant="contained"
+                  color="primary"
+                  sx={{ mt: 2, borderRadius: 3, boxShadow: 3, fontWeight: 700, background: 'linear-gradient(90deg, #1976d2 0%, #43a047 100%)', letterSpacing: 1, px: 4, py: 1.2, '&:hover': { background: 'linear-gradient(90deg, #1565c0 0%, #388e3c 100%)' } }}
+                  onClick={() => setShowErrorPlot(true)}
+                >
+                  Show Error Plot
+                </Button>
+              )}
             </>
           )}
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setViewRow(null)}>Close</Button>
+        <DialogActions sx={{ pr: 4, pb: 2, justifyContent: 'flex-end' }}>
+          <Button onClick={() => setViewRow(null)} sx={{ borderRadius: 2, fontWeight: 600, px: 3 }}>
+            Close
+          </Button>
         </DialogActions>
       </Dialog>
+      {/* Error Plot Dialog 独立渲染，避免嵌套问题 */}
+      {viewRow && viewRow.result && viewRow.result.black_scholes && viewRow.result.binomial && viewRow.result.monte_carlo && (
+        <Dialog open={showErrorPlot} onClose={() => setShowErrorPlot(false)} maxWidth="sm" fullWidth>
+          <DialogTitle>Error Plot (Relative Error vs Black-Scholes)</DialogTitle>
+          <DialogContent>
+            {/* 计算相对误差 */}
+            {(() => {
+              const bs = viewRow.result.black_scholes.price;
+              const bin = viewRow.result.binomial.price;
+              const mc = viewRow.result.monte_carlo.price;
+              const relErr = (a: number, b: number) => Math.abs(a - b) / (Math.abs(b) + 1e-8);
+              const data = {
+                labels: ['Binomial', 'Monte Carlo'],
+                datasets: [
+                  {
+                    label: 'Relative Error',
+                    data: [relErr(bin, bs), relErr(mc, bs)],
+                    backgroundColor: ['#1976d2', '#43a047']
+                  }
+                ]
+              };
+              return <Bar data={data} options={{
+                responsive: true,
+                plugins: { legend: { display: false }, title: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { callback: function(tickValue: number | string) { const value = Number(tickValue); return (value * 100).toFixed(2) + '%'; } } } }
+              }} />;
+            })()}
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setShowErrorPlot(false)}>Close</Button>
+          </DialogActions>
+        </Dialog>
+      )}
     </Box>
   );
 };

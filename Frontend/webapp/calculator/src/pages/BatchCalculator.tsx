@@ -23,6 +23,7 @@ import {
   TableHead
 } from '@mui/material';
 import LogoutIcon from '@mui/icons-material/Logout';
+import HistoryIcon from '@mui/icons-material/History';
 import { useNavigate } from 'react-router-dom';
 import { batchCalculateOption, BatchOptionInput } from '../services/api';
 import ResultCard from './ResultCard';
@@ -234,23 +235,28 @@ const BatchCalculator: React.FC = () => {
   };
 
   return (
-    <Box>
+    <Box sx={{ bgcolor: '#f8fafc', minHeight: '100vh', p: { xs: 1, sm: 3 } }}>
       {/* Top AppBar for consistent style */}
       <AppBar position="static" color="primary">
         <Toolbar sx={{ display: 'flex', justifyContent: 'space-between' }}>
-          <Typography variant="h6" component="div">
+          <Typography variant="h6" component="div" sx={{ fontWeight: 700, letterSpacing: 1 }}>
             Batch Calculator
           </Typography>
-          <IconButton color="inherit" onClick={handleLogout}>
-            <LogoutIcon />
-          </IconButton>
+          <Box>
+            <IconButton color="inherit" onClick={() => navigate('/simulation-history')}>
+              <HistoryIcon />
+            </IconButton>
+            <IconButton color="inherit" onClick={handleLogout}>
+              <LogoutIcon />
+            </IconButton>
+          </Box>
         </Toolbar>
       </AppBar>
       <Box sx={{ maxWidth: 800, mx: 'auto', mt: 4 }}>
-        <Paper elevation={3} sx={{ p: 4 }}>
+        <Paper elevation={4} sx={{ p: { xs: 2, sm: 4 }, borderRadius: 4, boxShadow: 3 }}>
           <Stack direction="row" spacing={2} sx={{ mb: 3, alignItems: 'center', justifyContent: 'space-between' }}>
             {/* Upload button on the left */}
-            <Button variant="outlined" component="label">
+            <Button variant="outlined" component="label" sx={{ fontWeight: 600, borderRadius: 2 }}>
               Upload
               <input
                 type="file"
@@ -264,119 +270,125 @@ const BatchCalculator: React.FC = () => {
             {fileName && (
               <>
                 <Typography variant="body2" sx={{ color: 'green', ml: 2 }}>{fileName}</Typography>
-                <Button variant="outlined" color="error" size="small" sx={{ ml: 1 }} onClick={handleDeleteFile}>
+                <Button variant="outlined" color="error" size="small" sx={{ ml: 1, borderRadius: 2 }} onClick={handleDeleteFile}>
                   Delete
                 </Button>
               </>
             )}
             {/* Back button on the right */}
-            <Button variant="outlined" color="secondary" onClick={() => navigate('/calculator')}>
+            <Button variant="outlined" color="secondary" onClick={() => navigate('/calculator')} sx={{ borderRadius: 2, fontWeight: 600 }}>
               Back
             </Button>
           </Stack>
-          {/* Pricing model selection */}
-          <FormControl fullWidth required>
-            <InputLabel>Pricing Model</InputLabel>
-            <Select
-              value={pricingModel}
-              label="Pricing Model"
-              onChange={e => setPricingModel(e.target.value)}
-            >
-              <MenuItem value="black-scholes">Black-Scholes</MenuItem>
-              <MenuItem value="binomial">Binomial</MenuItem>
-              <MenuItem value="monte-carlo">Monte Carlo</MenuItem>
-              <MenuItem value="all">All</MenuItem>
-            </Select>
-          </FormControl>
-          <FormControlLabel
-            control={<Checkbox checked={saveToSimulation} onChange={e => setSaveToSimulation(e.target.checked)} />}
-            label="Save all results to history"
-            sx={{ mt: 2 }}
-          />
-          <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
-            <Button variant="contained" color="primary" disabled={!fileName} onClick={handleCalculate}>
-              Calculate
-            </Button>
+          <Typography variant="h6" sx={{ borderLeft: '4px solid #1976d2', pl: 1, fontWeight: 700, mb: 2 }}>
+            Batch Input
+          </Typography>
+          <Box sx={{ bgcolor: '#f4f7fa', borderRadius: 3, p: 2, mb: 3 }}>
+            {/* Pricing model selection */}
+            <FormControl fullWidth required>
+              <InputLabel>Pricing Model</InputLabel>
+              <Select
+                value={pricingModel}
+                label="Pricing Model"
+                onChange={e => setPricingModel(e.target.value)}
+              >
+                <MenuItem value="black-scholes">Black-Scholes</MenuItem>
+                <MenuItem value="binomial">Binomial</MenuItem>
+                <MenuItem value="monte-carlo">Monte Carlo</MenuItem>
+                <MenuItem value="all">All</MenuItem>
+              </Select>
+            </FormControl>
+            <FormControlLabel
+              control={<Checkbox checked={saveToSimulation} onChange={e => setSaveToSimulation(e.target.checked)} />}
+              label="Save all results to history"
+              sx={{ mt: 2 }}
+            />
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
+              <Button variant="contained" color="primary" disabled={!fileName} onClick={handleCalculate}
+                sx={{ borderRadius: 3, fontWeight: 700, background: 'linear-gradient(90deg, #1976d2 0%, #43a047 100%)', letterSpacing: 1, px: 4, py: 1.2, '&:hover': { background: 'linear-gradient(90deg, #1565c0 0%, #388e3c 100%)' } }}>
+                Calculate
+              </Button>
+            </Box>
           </Box>
-        </Paper>
-      </Box>
-      {/* Dialog to show file data and confirm/cancel */}
-      <Dialog open={dialogOpen} onClose={handleCancel} maxWidth="md" fullWidth>
-        <DialogTitle>Confirm Batch Data</DialogTitle>
-        <DialogContent>
-          {validationErrors.length > 0 && (
-            <Box sx={{ color: 'error.main', mb: 2 }}>
-              <Typography variant="subtitle1" color="error">Data Validation Errors:</Typography>
-              <ul>
-                {validationErrors.map((error, idx) => (
-                  <li key={idx}>{error}</li>
-                ))}
-              </ul>
+          {/* Dialog to show file data and confirm/cancel */}
+          <Dialog open={dialogOpen} onClose={handleCancel} maxWidth="md" fullWidth>
+            <DialogTitle>Confirm Batch Data</DialogTitle>
+            <DialogContent>
+              {validationErrors.length > 0 && (
+                <Box sx={{ color: 'error.main', mb: 2 }}>
+                  <Typography variant="subtitle1" color="error">Data Validation Errors:</Typography>
+                  <ul>
+                    {validationErrors.map((error, idx) => (
+                      <li key={idx}>{error}</li>
+                    ))}
+                  </ul>
+                </Box>
+              )}
+              {fileData.length > 0 && (
+                <Table size="small">
+                  <TableHead>
+                    <TableRow>
+                      {fileData[0].map((header: any, idx: number) => (
+                        <TableCell key={idx}>{header}</TableCell>
+                      ))}
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {fileData.slice(1).map((row: any[], idx: number) => (
+                      <TableRow key={idx}>
+                        {row.map((cell, cidx) => (
+                          <TableCell key={cidx}>{cell}</TableCell>
+                        ))}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+              {apiError && (
+                <Typography color="error" sx={{ mt: 2 }}>{apiError}</Typography>
+              )}
+              {loading && (
+                <Typography sx={{ mt: 2 }}>Calculating, please wait...</Typography>
+              )}
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={handleCancel} color="error">Cancel</Button>
+              <Button onClick={handleConfirm} color="primary" variant="contained" disabled={validationErrors.length > 0 || loading}>Confirm</Button>
+            </DialogActions>
+          </Dialog>
+          {/* Batch result table */}
+          {batchResult && (
+            <Box sx={{ maxWidth: 900, mx: 'auto', mt: 4 }}>
+              <Paper elevation={3} sx={{ p: 3 }}>
+                <Typography variant="h6" sx={{ mb: 2 }}>Batch Calculation Result</Typography>
+                {/* Black-Scholes, Binomial, Monte Carlo, All 兼容展示 */}
+                {/* Black-Scholes/Monte Carlo/Binomial: results为数组 */}
+                {batchResult.results && Array.isArray(batchResult.results) && (
+                  batchResult.results.map((res: any, idx: number) => (
+                    <ResultCard key={idx} result={res} input={fileData[idx+1]} headers={fileData[0]} model={pricingModel} />
+                  ))
+                )}
+                {/* All模型特殊结构 */}
+                {batchResult.black_scholes && batchResult.binomial && batchResult.monte_carlo && (
+                  batchResult.black_scholes.map((res: any, idx: number) => (
+                    <ResultCard
+                      key={idx}
+                      result={{
+                        black_scholes: batchResult.black_scholes[idx],
+                        binomial: batchResult.binomial[idx],
+                        monte_carlo: batchResult.monte_carlo[idx]
+                      }}
+                      input={fileData[idx+1]}
+                      headers={fileData[0]}
+                      model="all"
+                    />
+                  ))
+                )}
+              </Paper>
             </Box>
           )}
-          {fileData.length > 0 && (
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  {fileData[0].map((header: any, idx: number) => (
-                    <TableCell key={idx}>{header}</TableCell>
-                  ))}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {fileData.slice(1).map((row: any[], idx: number) => (
-                  <TableRow key={idx}>
-                    {row.map((cell, cidx) => (
-                      <TableCell key={cidx}>{cell}</TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-          {apiError && (
-            <Typography color="error" sx={{ mt: 2 }}>{apiError}</Typography>
-          )}
-          {loading && (
-            <Typography sx={{ mt: 2 }}>Calculating, please wait...</Typography>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCancel} color="error">Cancel</Button>
-          <Button onClick={handleConfirm} color="primary" variant="contained" disabled={validationErrors.length > 0 || loading}>Confirm</Button>
-        </DialogActions>
-      </Dialog>
-      {/* Batch result table */}
-      {batchResult && (
-        <Box sx={{ maxWidth: 900, mx: 'auto', mt: 4 }}>
-          <Paper elevation={3} sx={{ p: 3 }}>
-            <Typography variant="h6" sx={{ mb: 2 }}>Batch Calculation Result</Typography>
-            {/* Black-Scholes, Binomial, Monte Carlo, All 兼容展示 */}
-            {/* Black-Scholes/Monte Carlo/Binomial: results为数组 */}
-            {batchResult.results && Array.isArray(batchResult.results) && (
-              batchResult.results.map((res: any, idx: number) => (
-                <ResultCard key={idx} result={res} input={fileData[idx+1]} headers={fileData[0]} model={pricingModel} />
-              ))
-            )}
-            {/* All模型特殊结构 */}
-            {batchResult.black_scholes && batchResult.binomial && batchResult.monte_carlo && (
-              batchResult.black_scholes.map((res: any, idx: number) => (
-                <ResultCard
-                  key={idx}
-                  result={{
-                    black_scholes: batchResult.black_scholes[idx],
-                    binomial: batchResult.binomial[idx],
-                    monte_carlo: batchResult.monte_carlo[idx]
-                  }}
-                  input={fileData[idx+1]}
-                  headers={fileData[0]}
-                  model="all"
-                />
-              ))
-            )}
-          </Paper>
-        </Box>
-      )}
+        </Paper>
+      </Box>
     </Box>
   );
 };
