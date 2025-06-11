@@ -11,7 +11,7 @@ def get_db():
         db.close()
 
 def test_register_user(client, test_user, db_session):
-    # 在测试开始时打印数据库表
+    # Print database tables at the start of the test
     print("Tables in database:", Base.metadata.tables.keys())
     
     response = client.post(

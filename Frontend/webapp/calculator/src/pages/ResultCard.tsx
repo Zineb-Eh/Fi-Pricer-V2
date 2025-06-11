@@ -13,7 +13,7 @@ const formatNumber = (num: number | null | undefined): string => {
 };
 
 const ResultCard: React.FC<ResultCardProps> = ({ input, headers, result, model }) => {
-  // 单模型
+  // Single model
   if (model === 'black-scholes' || model === 'binomial' || model === 'monte-carlo') {
     return (
       <Box sx={{ mb: 3 }}>
@@ -48,7 +48,7 @@ const ResultCard: React.FC<ResultCardProps> = ({ input, headers, result, model }
       </Box>
     );
   }
-  // ALL模型
+  // ALL model
   if (model === 'all' && result.black_scholes && result.binomial && result.monte_carlo) {
     return (
       <Box sx={{ mb: 3 }}>

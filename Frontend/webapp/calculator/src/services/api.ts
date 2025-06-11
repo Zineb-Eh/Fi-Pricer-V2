@@ -2,13 +2,13 @@ import axios from 'axios';
 
 const API_URL = 'http://localhost:8000';
 
-// 定义响应数据类型
+// Define response data types
 interface LoginResponse {
   access_token: string;
   token_type: string;
 }
 
-// 创建 axios 实例
+// Create axios instance
 const api = axios.create({
   baseURL: API_URL,
   headers: {
@@ -16,7 +16,7 @@ const api = axios.create({
   },
 });
 
-// 请求拦截器，添加 token
+// Request interceptor, add token
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
@@ -30,12 +30,12 @@ api.interceptors.request.use(
   }
 );
 
-// 响应拦截器，处理错误
+// Response interceptor, handle errors
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // 未授权，清除 token 并重定向到登录页
+      // Unauthorized, clear token and redirect to login page
       localStorage.removeItem('token');
       window.location.href = '/login';
     }
@@ -43,22 +43,22 @@ api.interceptors.response.use(
   }
 );
 
-// 认证相关 API
+// Auth related API
 export const authApi = {
-  // 用户注册
+  // User registration
   register: async (userData: { email: string; username: string; password: string }) => {
     const response = await api.post('/auth/register', userData);
     return response.data;
   },
 
-  // 用户登录
+  // User login
   login: async (credentials: { username: string; password: string }) => {
-    // 创建 FormData 对象
+    // Create FormData object
     const formData = new URLSearchParams();
     formData.append('username', credentials.username);
     formData.append('password', credentials.password);
 
-    // 发送 form-urlencoded 格式的请求
+    // Send form-urlencoded request
     const response = await api.post<LoginResponse>('/auth/token', formData, {
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
@@ -70,7 +70,7 @@ export const authApi = {
     return response.data;
   },
 
-  // 用户登出
+  // User logout
   logout: () => {
     localStorage.removeItem('token');
   },

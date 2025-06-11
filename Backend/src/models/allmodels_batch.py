@@ -7,8 +7,8 @@ from concurrent.futures import ThreadPoolExecutor
 def batch_all_models(inputs: List[dict]) -> dict:
     """
     Batch ALL models: Black-Scholes, Binomial, Monte Carlo in parallel.
-    Each input dict应包含所有参数。
-    返回dict: {'black_scholes': [...], 'binomial': [...], 'monte_carlo': [...]}，每个为结果列表。
+    Each input dict should contain all parameters.
+    Returns dict: {'black_scholes': [...], 'binomial': [...], 'monte_carlo': [...]}.
     """
     with ThreadPoolExecutor() as executor:
         future_bs = executor.submit(batch_black_scholes, inputs)
