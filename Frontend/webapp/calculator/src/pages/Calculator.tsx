@@ -34,6 +34,9 @@ import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import api from '../services/api';
 
 interface CalculatorFormData {
   S: string;
@@ -76,6 +79,7 @@ const Calculator: React.FC = () => {
   const [hasSavedParams, setHasSavedParams] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
+  const [saveToSimulation, setSaveToSimulation] = useState(false);
 
   useEffect(() => {
     // Check if there are saved parameters
@@ -332,6 +336,15 @@ const Calculator: React.FC = () => {
         requestBody.pricing_model = formData.pricingModel;
       }
       const response = await calculateOption(requestBody);
+      // 新增：如果勾选了保存，则保存到simulation表
+      if (saveToSimulation) {
+        await api.post('/calculator/save-simulation', {
+          model_type: requestBody.pricing_model,
+          input_params: requestBody,
+          result: response,
+          label: ''
+        });
+      }
       navigate('/result', {
         state: {
           ...formData,
@@ -682,6 +695,12 @@ const Calculator: React.FC = () => {
                 Too many errors. Please wait 5 minutes before trying again.
               </Alert>
             )}
+
+            <FormControlLabel
+              control={<Checkbox checked={saveToSimulation} onChange={e => setSaveToSimulation(e.target.checked)} />}
+              label="Save this simulation to history"
+              sx={{ mt: 2 }}
+            />
 
             <Button
               type="submit"

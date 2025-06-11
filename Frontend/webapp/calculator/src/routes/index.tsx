@@ -5,6 +5,7 @@ import Login from '../pages/Login';
 import Register from '../pages/Register';
 import Result from '../pages/Result';
 import ForgotPassword from '../pages/ForgotPassword';
+import SimulationHistory from '../pages/SimulationHistory';
 import Layout from '../components/Layout';
 
 const AppRoutes: React.FC = () => {
@@ -44,6 +45,10 @@ const AppRoutes: React.FC = () => {
       <Route
         path="/result"
         element={<ProtectedRoute element={<Result />} />}
+      />
+      <Route
+        path="/simulation-history"
+        element={<SimulationHistory />}
       />
       <Route path="/" element={<Navigate to="/calculator" replace />} />
     </Routes>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { AppBar, Toolbar, Typography, IconButton, Tooltip, Box } from '@mui/material';
 import LogoutIcon from '@mui/icons-material/Logout';
+import HistoryIcon from '@mui/icons-material/History';
 import { useNavigate } from 'react-router-dom';
 import { authApi } from '../services/api';
 
@@ -28,11 +29,18 @@ const Layout: React.FC<LayoutProps> = ({ children, onLogout }) => {
           <Typography variant="h6" component="div">
             Option Calculator
           </Typography>
-          <Tooltip title="Logout">
-            <IconButton color="inherit" onClick={handleLogout}>
-              <LogoutIcon />
-            </IconButton>
-          </Tooltip>
+          <Box>
+            <Tooltip title="Simulation History">
+              <IconButton color="inherit" onClick={() => navigate('/simulation-history')}>
+                <HistoryIcon />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="Logout">
+              <IconButton color="inherit" onClick={handleLogout}>
+                <LogoutIcon />
+              </IconButton>
+            </Tooltip>
+          </Box>
         </Toolbar>
       </AppBar>
       <Box sx={{ p: 3 }}>

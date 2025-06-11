@@ -26,6 +26,9 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import { useNavigate } from 'react-router-dom';
 import { batchCalculateOption, BatchOptionInput } from '../services/api';
 import ResultCard from './ResultCard';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import api from '../services/api';
 
 const BatchCalculator: React.FC = () => {
   const navigate = useNavigate();
@@ -38,6 +41,7 @@ const BatchCalculator: React.FC = () => {
   const [batchResult, setBatchResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [saveToSimulation, setSaveToSimulation] = useState(false);
 
   // Handle file selection
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -190,6 +194,32 @@ const BatchCalculator: React.FC = () => {
       const result = await batchCalculateOption(input);
       setBatchResult(result);
       setDialogOpen(false);
+      // 新增：如果勾选了保存，则保存所有结果到simulation表
+      if (saveToSimulation) {
+        if (result.results && Array.isArray(result.results)) {
+          for (let i = 0; i < result.results.length; i++) {
+            await api.post('/calculator/save-simulation', {
+              model_type: backendModel,
+              input_params: batch[i],
+              result: result.results[i],
+              label: ''
+            });
+          }
+        } else if (result.black_scholes && result.binomial && result.monte_carlo) {
+          for (let i = 0; i < result.black_scholes.length; i++) {
+            await api.post('/calculator/save-simulation', {
+              model_type: 'All',
+              input_params: batch[i],
+              result: {
+                black_scholes: result.black_scholes[i],
+                binomial: result.binomial[i],
+                monte_carlo: result.monte_carlo[i]
+              },
+              label: ''
+            });
+          }
+        }
+      }
     } catch (err: any) {
       setApiError(err.message || 'Batch calculation failed');
     } finally {
@@ -258,6 +288,11 @@ const BatchCalculator: React.FC = () => {
               <MenuItem value="all">All</MenuItem>
             </Select>
           </FormControl>
+          <FormControlLabel
+            control={<Checkbox checked={saveToSimulation} onChange={e => setSaveToSimulation(e.target.checked)} />}
+            label="Save all results to history"
+            sx={{ mt: 2 }}
+          />
           <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
             <Button variant="contained" color="primary" disabled={!fileName} onClick={handleCalculate}>
               Calculate

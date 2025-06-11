@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional, List
 from pydantic import BaseModel, ConfigDict
 import time
 from concurrent.futures import ThreadPoolExecutor
+import json
 
 from ..database.database import get_db
 from ..models.user import User
@@ -17,6 +18,7 @@ from ..models.black_scholes_batch import batch_black_scholes
 from ..models.binomial_batch import batch_binomial
 from ..models.monte_carlo_batch import batch_monte_carlo
 from ..models.allmodels_batch import batch_all_models
+from ..models.simulation_history import SimulationHistory
 
 router = APIRouter()
 
@@ -47,6 +49,20 @@ class ImpliedVolatilityInput(BaseModel):
 class BatchOptionInput(BaseModel):
     batch: list
     pricing_model: Literal["BlackScholes", "Binomial", "MonteCarlo", "All"]
+
+class SimulationHistoryCreate(BaseModel):
+    model_type: str
+    input_params: dict
+    result: dict
+    label: Optional[str] = None
+
+class SimulationHistoryOut(BaseModel):
+    id: int
+    created_at: str
+    model_type: str
+    input_params: dict
+    result: dict
+    label: Optional[str]
 
 def calculate_implied_volatility(option_price, S, K, T, r, option_type, q=0.0):
     # 牛顿法求解隐含波动率
@@ -278,4 +294,59 @@ async def batch_calculate_option(
         results = batch_all_models(input_data.batch)
         return results
     else:
-        raise HTTPException(status_code=400, detail="Invalid pricing model for batch calculation") 
+        raise HTTPException(status_code=400, detail="Invalid pricing model for batch calculation")
+
+@router.post("/save-simulation", response_model=SimulationHistoryOut)
+async def save_simulation(
+    data: SimulationHistoryCreate,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Session = Depends(get_db)
+):
+    sim = SimulationHistory(
+        user_id=current_user.id,
+        model_type=data.model_type,
+        input_params=json.dumps(data.input_params),
+        result=json.dumps(data.result),
+        label=data.label
+    )
+    db.add(sim)
+    db.commit()
+    db.refresh(sim)
+    return SimulationHistoryOut(
+        id=sim.id,
+        created_at=sim.created_at.isoformat(),
+        model_type=sim.model_type,
+        input_params=json.loads(sim.input_params),
+        result=json.loads(sim.result),
+        label=sim.label
+    )
+
+@router.get("/simulation-history", response_model=List[SimulationHistoryOut])
+async def get_simulation_history(
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Session = Depends(get_db)
+):
+    sims = db.query(SimulationHistory).filter_by(user_id=current_user.id).order_by(SimulationHistory.created_at.desc()).all()
+    return [
+        SimulationHistoryOut(
+            id=sim.id,
+            created_at=sim.created_at.isoformat(),
+            model_type=sim.model_type,
+            input_params=json.loads(sim.input_params),
+            result=json.loads(sim.result),
+            label=sim.label
+        ) for sim in sims
+    ]
+
+@router.delete("/simulation-history/{sim_id}")
+async def delete_simulation_history(
+    sim_id: int,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Session = Depends(get_db)
+):
+    sim = db.query(SimulationHistory).filter_by(id=sim_id, user_id=current_user.id).first()
+    if not sim:
+        raise HTTPException(status_code=404, detail="Simulation not found")
+    db.delete(sim)
+    db.commit()
+    return {"message": "Deleted"} 
