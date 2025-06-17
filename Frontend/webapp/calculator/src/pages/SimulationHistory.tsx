@@ -75,7 +75,7 @@ const SimulationHistory: React.FC = () => {
     }
   };
 
-  // 新增递归渲染函数
+  // Add recursive rendering function
   const renderValue = (value: any) => {
     if (value && typeof value === 'object') {
       return (
@@ -191,7 +191,28 @@ const SimulationHistory: React.FC = () => {
                 Result
               </Typography>
               <Box>
-                {['black_scholes', 'binomial', 'monte_carlo'].map((model, idx) => (
+                {/* Handle single model case */}
+                {viewRow.model_type !== 'All' && viewRow.result && (
+                  <Paper variant="outlined" sx={{ mb: 3, p: 2.5, borderRadius: 3, boxShadow: 2, borderLeft: `6px solid ${viewRow.model_type === 'BlackScholes' ? '#1976d2' : viewRow.model_type === 'Binomial' ? '#43a047' : '#ff9800'}` }}>
+                    <Typography variant="subtitle1" fontWeight="bold" sx={{ color: viewRow.model_type === 'BlackScholes' ? '#1976d2' : viewRow.model_type === 'Binomial' ? '#43a047' : '#ff9800', mb: 1, letterSpacing: 1 }}>
+                      {viewRow.model_type.replace(/([A-Z])/g, ' $1').trim().toUpperCase()}
+                    </Typography>
+                    <Table size="small">
+                      <TableBody>
+                        {Object.entries(viewRow.result).map(([k, v]) => (
+                          <TableRow key={k}>
+                            <TableCell align="right" sx={{ color: 'text.secondary', width: 120, fontWeight: 500 }}>{k}</TableCell>
+                            <TableCell align="left" sx={{ fontFamily: 'monospace', color: '#263238' }}>
+                              {typeof v === 'number' ? v.toFixed(4) : String(v).length > 18 ? String(v).slice(0, 16) + '…' : String(v)}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </Paper>
+                )}
+                {/* Handle All model case */}
+                {viewRow.model_type === 'All' && ['black_scholes', 'binomial', 'monte_carlo'].map((model, idx) => (
                   viewRow.result && viewRow.result[model] && (
                     <Paper key={model} variant="outlined" sx={{ mb: 3, p: 2.5, borderRadius: 3, boxShadow: 2, borderLeft: `6px solid ${idx === 0 ? '#1976d2' : idx === 1 ? '#43a047' : '#ff9800'}` }}>
                       <Typography variant="subtitle1" fontWeight="bold" sx={{ color: idx === 0 ? '#1976d2' : idx === 1 ? '#43a047' : '#ff9800', mb: 1, letterSpacing: 1 }}>
@@ -213,8 +234,8 @@ const SimulationHistory: React.FC = () => {
                   )
                 ))}
               </Box>
-              {/* Error Plot 按钮 */}
-              {viewRow.result && viewRow.result.black_scholes && viewRow.result.binomial && viewRow.result.monte_carlo && (
+              {/* Error Plot button - Only show for All model */}
+              {viewRow.model_type === 'All' && viewRow.result && viewRow.result.black_scholes && viewRow.result.binomial && viewRow.result.monte_carlo && (
                 <Button
                   variant="contained"
                   color="primary"
@@ -233,12 +254,12 @@ const SimulationHistory: React.FC = () => {
           </Button>
         </DialogActions>
       </Dialog>
-      {/* Error Plot Dialog 独立渲染，避免嵌套问题 */}
+      {/* Error Plot Dialog - Render independently to avoid nesting issues */}
       {viewRow && viewRow.result && viewRow.result.black_scholes && viewRow.result.binomial && viewRow.result.monte_carlo && (
         <Dialog open={showErrorPlot} onClose={() => setShowErrorPlot(false)} maxWidth="sm" fullWidth>
           <DialogTitle>Error Plot (Relative Error vs Black-Scholes)</DialogTitle>
           <DialogContent>
-            {/* 计算相对误差 */}
+            {/* Calculate relative errors */}
             {(() => {
               const bs = viewRow.result.black_scholes.price;
               const bin = viewRow.result.binomial.price;

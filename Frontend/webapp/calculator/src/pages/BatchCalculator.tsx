@@ -235,9 +235,9 @@ const BatchCalculator: React.FC = () => {
   };
 
   return (
-    <Box sx={{ bgcolor: '#f8fafc', minHeight: '100vh', p: { xs: 1, sm: 3 } }}>
+    <Box sx={{ bgcolor: '#f8fafc', minHeight: '100vh' }}>
       {/* Top AppBar for consistent style */}
-      <AppBar position="static" color="primary">
+      <AppBar position="static" color="primary" sx={{ mb: { xs: 1, sm: 3 } }}>
         <Toolbar sx={{ display: 'flex', justifyContent: 'space-between' }}>
           <Typography variant="h6" component="div" sx={{ fontWeight: 700, letterSpacing: 1 }}>
             Batch Calculator
@@ -252,7 +252,7 @@ const BatchCalculator: React.FC = () => {
           </Box>
         </Toolbar>
       </AppBar>
-      <Box sx={{ maxWidth: 800, mx: 'auto', mt: 4 }}>
+      <Box sx={{ maxWidth: 800, mx: 'auto', px: { xs: 1, sm: 3 } }}>
         <Paper elevation={4} sx={{ p: { xs: 2, sm: 4 }, borderRadius: 4, boxShadow: 3 }}>
           <Stack direction="row" spacing={2} sx={{ mb: 3, alignItems: 'center', justifyContent: 'space-between' }}>
             {/* Upload button on the left */}
