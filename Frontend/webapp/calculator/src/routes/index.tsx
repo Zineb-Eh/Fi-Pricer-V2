@@ -1,12 +1,13 @@
 import React, { useState, useCallback } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Calculator from '../pages/Calculator';
+import SingleCalculator from '../pages/SingleCalculator';
+import History from '../pages/History';
 import Login from '../pages/Login';
 import Register from '../pages/Register';
 import Result from '../pages/Result';
 import ForgotPassword from '../pages/ForgotPassword';
-import SimulationHistory from '../pages/SimulationHistory';
-import Layout from '../components/Layout';
+import AppLayout from '../components/AppLayout';
 
 const AppRoutes: React.FC = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem('token'));
@@ -22,11 +23,11 @@ const AppRoutes: React.FC = () => {
   }, []);
 
   // Protected route component
-  const ProtectedRoute: React.FC<{ element: React.ReactElement }> = ({ element }) => {
+  const ProtectedRoute: React.FC<{ element: React.ReactElement; selectedTab?: string }> = ({ element, selectedTab }) => {
     if (!isAuthenticated) {
       return <Navigate to="/login" replace />;
     }
-    return <Layout onLogout={handleLogout}>{element}</Layout>;
+    return <AppLayout selectedTab={selectedTab}>{element}</AppLayout>;
   };
 
   return (
@@ -40,15 +41,19 @@ const AppRoutes: React.FC = () => {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route
         path="/calculator"
-        element={<ProtectedRoute element={<Calculator />} />}
+        element={<ProtectedRoute element={<Calculator />} selectedTab="home" />}
+      />
+      <Route
+        path="/single-calculator"
+        element={<ProtectedRoute element={<SingleCalculator />} selectedTab="calculator" />}
       />
       <Route
         path="/result"
-        element={<ProtectedRoute element={<Result />} />}
+        element={<ProtectedRoute element={<Result />} selectedTab="calculator" />}
       />
       <Route
         path="/simulation-history"
-        element={<SimulationHistory />}
+        element={<ProtectedRoute element={<History />} selectedTab="history" />}
       />
       <Route path="/" element={<Navigate to="/calculator" replace />} />
     </Routes>
