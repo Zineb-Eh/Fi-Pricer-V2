@@ -1,1 +1,4 @@
 Backend/venv/
+venv/
+Backend/venv/
+Frontend/webapp/calculator/node_modules/
