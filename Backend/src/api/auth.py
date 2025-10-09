@@ -31,7 +31,7 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
     db_user = User(
         email=user.email,
         username=user.username,
-        password=user.password  # 直接存储密码
+        password=user.password  # Store password directly
     )
     db.add(db_user)
     db.commit()
