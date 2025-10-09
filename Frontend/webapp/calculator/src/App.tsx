@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { ThemeProvider, createTheme, CssBaseline } from '@mui/material';
 import AppRoutes from './routes';
 import BatchCalculator from './pages/BatchCalculator';
+import { ThemeProvider as CustomThemeProvider } from './contexts/ThemeContext';
 
 const theme = createTheme({
   palette: {
@@ -17,15 +18,17 @@ const theme = createTheme({
 
 const App: React.FC = () => {
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <Router>
-        <Routes>
-          <Route path="/batch-calculator" element={<BatchCalculator />} />
-          <Route path="/*" element={<AppRoutes />} />
-        </Routes>
-      </Router>
-    </ThemeProvider>
+    <CustomThemeProvider>
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        <Router>
+          <Routes>
+            <Route path="/batch-calculator" element={<BatchCalculator />} />
+            <Route path="/*" element={<AppRoutes />} />
+          </Routes>
+        </Router>
+      </ThemeProvider>
+    </CustomThemeProvider>
   );
 };
 

@@ -19,6 +19,8 @@ from ..models.binomial_batch import batch_binomial
 from ..models.monte_carlo_batch import batch_monte_carlo
 from ..models.allmodels_batch import batch_all_models
 from ..models.simulation_history import SimulationHistory
+from ..models.underlying import Underlying
+from sqlalchemy import text
 
 router = APIRouter()
 
@@ -338,6 +340,24 @@ async def get_simulation_history(
         ) for sim in sims
     ]
 
+@router.get("/all-simulation-history", response_model=List[SimulationHistoryOut])
+async def get_all_simulation_history(
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Session = Depends(get_db)
+):
+    # Get all simulation history regardless of user (for admin/demo purposes)
+    sims = db.query(SimulationHistory).order_by(SimulationHistory.created_at.desc()).all()
+    return [
+        SimulationHistoryOut(
+            id=sim.id,
+            created_at=sim.created_at.isoformat(),
+            model_type=sim.model_type,
+            input_params=json.loads(sim.input_params),
+            result=json.loads(sim.result),
+            label=sim.label
+        ) for sim in sims
+    ]
+
 @router.delete("/simulation-history/{sim_id}")
 async def delete_simulation_history(
     sim_id: int,
@@ -349,4 +369,54 @@ async def delete_simulation_history(
         raise HTTPException(status_code=404, detail="Simulation not found")
     db.delete(sim)
     db.commit()
-    return {"message": "Deleted"} 
+    return {"message": "Deleted"}
+
+# Get all underlyings for dropdown from underlying_history table
+@router.get("/calculator/underlyings")
+async def get_underlyings(
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Session = Depends(get_db)
+):
+    # Query the underlying_history table directly
+    result = db.execute(text("SELECT id, isin, ticker, name, price, currency FROM underlying_history ORDER BY name"))
+    underlyings = result.fetchall()
+    
+    return [
+        {
+            "id": row.id,
+            "isin": row.isin,
+            "ticker": row.ticker,
+            "name": row.name,
+            "current_price": row.price,
+            "currency": row.currency
+        } for row in underlyings
+    ]
+
+# Get underlying by ISIN or name from underlying_history table
+@router.get("/calculator/underlying/{identifier}")
+async def get_underlying_by_identifier(
+    identifier: str,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Session = Depends(get_db)
+):
+    # Try to find by ISIN first, then by name
+    result = db.execute(text("SELECT id, isin, ticker, name, price, currency FROM underlying_history WHERE isin = :identifier"), 
+                       {"identifier": identifier})
+    underlying = result.fetchone()
+    
+    if not underlying:
+        result = db.execute(text("SELECT id, isin, ticker, name, price, currency FROM underlying_history WHERE name = :identifier"), 
+                           {"identifier": identifier})
+        underlying = result.fetchone()
+    
+    if not underlying:
+        raise HTTPException(status_code=404, detail="Underlying not found")
+    
+    return {
+        "id": underlying.id,
+        "isin": underlying.isin,
+        "ticker": underlying.ticker,
+        "name": underlying.name,
+        "current_price": underlying.price,
+        "currency": underlying.currency
+    } 

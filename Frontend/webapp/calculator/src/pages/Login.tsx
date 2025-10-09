@@ -1,191 +1,171 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { 
   Box, 
-  TextField, 
   Button, 
-  Typography, 
-  Paper,
   Link,
-  Alert,
   FormControlLabel,
   Checkbox
 } from '@mui/material';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
-import ReCAPTCHA from 'react-google-recaptcha';
 import { authApi } from '../services/api';
+import AuthLayout from '../components/AuthLayout';
+import AuthTextField from '../components/AuthTextField';
+import { useTheme } from '../contexts/ThemeContext';
 
 interface LoginProps {
   onLogin: () => void;
 }
 
-declare global {
-  interface Window {
-    grecaptcha: any;
-  }
-}
-
 const Login: React.FC<LoginProps> = ({ onLogin }) => {
   const navigate = useNavigate();
-  const recaptchaRef = useRef<ReCAPTCHA>(null);
+  const { theme } = useTheme();
   const [formData, setFormData] = useState({
     username: '',
-    password: ''
+    password: '',
   });
-  const [error, setError] = useState('');
-  const [captchaValue, setCaptchaValue] = useState<string | null>(null);
-  const [loginAttempts, setLoginAttempts] = useState(0);
-  const [isDemoMode, setIsDemoMode] = useState(true); // Default: Demo mode enabled
   const [loading, setLoading] = useState(false);
+
+  const getThemeColors = () => {
+    if (theme === 'light') {
+      return {
+        textColor: '#666666',
+        linkColor: '#1976d2',
+        checkboxColor: '#666666',
+        checkboxCheckedColor: '#1976d2',
+        buttonBg: '#d32f2f',
+        buttonHoverBg: '#b71c1c',
+        buttonTextColor: '#ffffff',
+      };
+    }
+    return {
+      textColor: 'rgba(255,255,255,0.8)',
+      linkColor: '#ffb3b3',
+      checkboxColor: '#ffffff',
+      checkboxCheckedColor: '#ffb3b3',
+      buttonBg: '#ffb3b3',
+      buttonHoverBg: '#ff9c9c',
+      buttonTextColor: '#3b1a1a',
+    };
+  };
+
+  const colors = getThemeColors();
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
     setLoading(true);
-
     try {
-      // Check if admin login
-      if (formData.username === 'admin' && formData.password === 'admin') {
-        localStorage.setItem('token', 'admin-token');
-        onLogin();
-        navigate('/calculator');
-        return;
-      }
-
-      // Regular user login
       await authApi.login({ 
         username: formData.username, 
         password: formData.password 
       });
       onLogin();
       navigate('/calculator');
-    } catch (err: any) {
-      setError(err.response?.data?.detail || 'Login failed. Please check your username and password.');
+    } catch (err) {
+      console.error('Login failed', err);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
+  const form = (
+    <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1 }}>
+      <AuthTextField
+        margin="normal"
+        required
+        fullWidth
+        id="username"
+        label="Username"
+        name="username"
+        autoComplete="username"
+        autoFocus
+        value={formData.username}
+        onChange={handleChange}
+        placeholder="Placeholder"
+      />
 
-  const handleCaptchaChange = (value: string | null) => {
-    setCaptchaValue(value);
-    setError('');
-  };
+      <AuthTextField
+        margin="normal"
+        required
+        fullWidth
+        name="password"
+        label="Password"
+        type="password"
+        id="password"
+        autoComplete="current-password"
+        value={formData.password}
+        onChange={handleChange}
+        placeholder="Placeholder"
+      />
 
-  const handleDemoModeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setIsDemoMode(event.target.checked);
-    if (event.target.checked) {
-      setCaptchaValue('demo');
-    } else {
-      setCaptchaValue(null);
-      if (recaptchaRef.current) {
-        recaptchaRef.current.reset();
-      }
-    }
-  };
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1 }}>
+        <FormControlLabel
+          control={
+            <Checkbox
+              sx={{
+                color: colors.checkboxColor,
+                '&.Mui-checked': {
+                  color: colors.checkboxCheckedColor,
+                },
+              }}
+            />
+          }
+          label="Remember me"
+          sx={{ color: colors.textColor }}
+        />
+
+        <Link component={RouterLink} to="/forgot-password" variant="body2" sx={{ color: colors.linkColor }}>
+          Forgot password?
+        </Link>
+      </Box>
+
+      <Button
+        type="submit"
+        fullWidth
+        variant="contained"
+        sx={{
+          mt: 4,
+          mb: 2,
+          py: 1.6,
+          borderRadius: 6,
+          backgroundColor: colors.buttonBg,
+          color: colors.buttonTextColor,
+          fontWeight: 800,
+          fontSize: 18,
+          letterSpacing: 0.2,
+          '&:hover': { backgroundColor: colors.buttonHoverBg }
+        }}
+        disabled={loading}
+      >
+        {loading ? 'Logging in...' : 'Log in'}
+      </Button>
+    </Box>
+  );
+
+  const footer = (
+    <Box sx={{ textAlign: 'center', color: colors.textColor }}>
+      Don't have an account ?{' '}
+      <Link component={RouterLink} to="/register" variant="body2" sx={{ color: colors.linkColor, fontWeight: 600 }}>
+        Register
+      </Link>
+    </Box>
+  );
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minHeight: '80vh'
-      }}
-    >
-      <Paper elevation={3} sx={{ p: 4, width: '100%', maxWidth: 400 }}>
-        <Typography component="h1" variant="h5" align="center" gutterBottom>
-          Login
-        </Typography>
-        <Box component="form" onSubmit={handleSubmit} sx={{ mt: 2 }}>
-          {error && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {error}
-            </Alert>
-          )}
-          <TextField
-            margin="normal"
-            required
-            fullWidth
-            id="username"
-            label="Username"
-            name="username"
-            autoComplete="username"
-            autoFocus
-            value={formData.username}
-            onChange={handleChange}
-          />
-          <TextField
-            margin="normal"
-            required
-            fullWidth
-            name="password"
-            label="Password"
-            type="password"
-            id="password"
-            autoComplete="current-password"
-            value={formData.password}
-            onChange={handleChange}
-          />
-
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={isDemoMode}
-                onChange={handleDemoModeChange}
-                name="demoMode"
-                color="primary"
-              />
-            }
-            label="Demo Mode (Skip Captcha)"
-            sx={{ mt: 1 }}
-          />
-
-          {/* Only show captcha in non-demo mode */}
-          {!isDemoMode && (
-            <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center' }}>
-              <ReCAPTCHA
-                ref={recaptchaRef}
-                sitekey="YOUR_RECAPTCHA_SITE_KEY"
-                onChange={handleCaptchaChange}
-              />
-            </Box>
-          )}
-
-          <Button
-            type="submit"
-            fullWidth
-            variant="contained"
-            sx={{ mt: 3, mb: 2 }}
-            disabled={(!isDemoMode && !captchaValue) || loginAttempts >= 5 || loading}
-          >
-            {loading ? 'Logging in...' : 'Login'}
-          </Button>
-
-          {loginAttempts >= 5 && (
-            <Alert severity="error" sx={{ mt: 2 }}>
-              Too many failed attempts. Please try again later.
-            </Alert>
-          )}
-
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
-            <Link component={RouterLink} to="/register" variant="body2">
-              Don't have an account? Register
-            </Link>
-            <Link component={RouterLink} to="/forgot-password" variant="body2">
-              Forgot password?
-            </Link>
-          </Box>
-        </Box>
-      </Paper>
-    </Box>
+    <AuthLayout
+      title="Welcome back !"
+      subtitle="Log in to start your stock projection."
+      form={form}
+      footer={footer}
+    />
   );
 };
 
-export default Login; 
+export default Login;
