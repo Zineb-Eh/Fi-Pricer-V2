@@ -28,7 +28,7 @@ class AuthService:
             if not user:
                 return None
         
-        if user.password != password:  # 直接比较密码
+        if user.password != password:  # Compare password directly
             return None
         return user
 
@@ -38,7 +38,7 @@ class AuthService:
         """
         access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
         return create_access_token(
-            data={"sub": user.username},  # 使用 username 作为 token subject
+            data={"sub": user.username},  # Use username as token subject
             expires_delta=access_token_expires
         )
 

@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Dialog, DialogActions, DialogContent, DialogTitle, Button } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 
-const SESSION_TIMEOUT = 60 * 1000; // 1 minute
-const WARNING_BEFORE_TIMEOUT = 30 * 1000; // Show warning 30 seconds before timeout
+const SESSION_TIMEOUT = 600 * 1000; // 10 minute
+const WARNING_BEFORE_TIMEOUT = 300 * 1000; // Show warning 5 minutes before timeout
 
 interface SessionManagerProps {
   isAuthenticated: boolean;
@@ -78,7 +78,7 @@ const SessionManager: React.FC<SessionManagerProps> = ({ isAuthenticated }) => {
     >
       <DialogTitle>Session Expiring Soon</DialogTitle>
       <DialogContent>
-        You have been inactive for more than 30 seconds. 
+        You have been inactive for more than 5 minutes. 
         Would you like to continue your session?
       </DialogContent>
       <DialogActions>

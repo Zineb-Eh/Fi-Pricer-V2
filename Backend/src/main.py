@@ -5,7 +5,7 @@ from .database.database import Base, engine
 import os
 from pathlib import Path
 
-# 检查数据库文件是否存在
+# Check if the database file exists
 db_path = Path(engine.url.database)
 if not db_path.exists():
     raise HTTPException(

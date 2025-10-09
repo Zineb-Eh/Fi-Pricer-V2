@@ -1,0 +1,6 @@
+S,K,T,r,sigma,optionType,currency,nbSimulations
+100,100,1,0.05,0.2,call,EUR,10000
+100,110,0.5,0.03,0.25,put,USD,8000
+120,100,2,0.04,0.15,call,EUR,20000
+90,100,1,0.02,0.3,put,GBP,15000
+150,140,0.75,0.06,0.18,call,USD,12000 

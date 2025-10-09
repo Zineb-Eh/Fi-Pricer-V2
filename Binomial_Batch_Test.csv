@@ -1,0 +1,6 @@
+S,K,T,r,sigma,optionType,currency,steps
+100,100,1,0.05,0.2,call,EUR,50
+100,110,0.5,0.03,0.25,put,USD,30
+120,100,2,0.04,0.15,call,EUR,100
+90,100,1,0.02,0.3,put,GBP,40
+150,140,0.75,0.06,0.18,call,USD,60 
