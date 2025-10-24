@@ -12,10 +12,12 @@ import {
   Chip,
   CircularProgress,
   Alert,
+  useTheme
 } from '@mui/material';
 import { getAllSimulationHistory, SimulationHistory } from '../services/api';
 
 const History: React.FC = () => {
+  const theme = useTheme();
   const [historyData, setHistoryData] = useState<SimulationHistory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -54,10 +56,17 @@ const History: React.FC = () => {
 
   return (
     <Box>
-      <Typography variant="h4" sx={{ color: 'white', fontWeight: 'bold', mb: 1 }}>
+      <Typography variant="h4" sx={{ 
+        color: (theme) => theme.palette.mode === 'light' ? '#111827' : 'white', 
+        fontWeight: 'bold', 
+        mb: 1 
+      }}>
         Latest calculations
         </Typography>
-        <Typography variant="body1" sx={{ color: '#ccc', mb: 4 }}>
+        <Typography variant="body1" sx={{ 
+          color: (theme) => theme.palette.mode === 'light' ? '#6B7280' : '#ccc', 
+          mb: 4 
+        }}>
           Find all of your old calculations in the history tab.
         </Typography>
 
@@ -65,11 +74,11 @@ const History: React.FC = () => {
         <TableContainer
           component={Paper}
           sx={{
-            bgcolor: '#1a1a1a',
-            border: '1px solid #333',
+            bgcolor: (theme) => theme.palette.mode === 'light' ? '#ffffff' : '#1a1a1a',
+            border: (theme) => `1px solid ${theme.palette.mode === 'light' ? '#E5E7EB' : '#333'}`,
             '& .MuiTableCell-root': {
-              borderColor: '#333',
-              color: 'white',
+              borderColor: (theme) => theme.palette.mode === 'light' ? '#E5E7EB' : '#333',
+              color: (theme) => theme.palette.mode === 'light' ? '#111827' : 'white',
             },
           }}
         >
@@ -94,34 +103,45 @@ const History: React.FC = () => {
               {loading ? (
                 <TableRow>
                   <TableCell colSpan={12} sx={{ textAlign: 'center', py: 4 }}>
-                    <CircularProgress sx={{ color: '#ffb3b3' }} />
+                    <CircularProgress sx={{ color: (theme) => theme.palette.mode === 'light' ? '#983744' : '#ffb3b3' }} />
                   </TableCell>
                 </TableRow>
               ) : error ? (
                 <TableRow>
                   <TableCell colSpan={12} sx={{ textAlign: 'center', py: 4 }}>
-                    <Alert severity="error" sx={{ bgcolor: 'transparent', color: 'white' }}>
+                    <Alert severity="error" sx={{ 
+                      bgcolor: 'transparent', 
+                      color: (theme) => theme.palette.mode === 'light' ? '#DC2626' : 'white' 
+                    }}>
                       {error}
                     </Alert>
                   </TableCell>
                 </TableRow>
               ) : historyData.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={12} sx={{ textAlign: 'center', py: 4, color: '#ccc' }}>
+                  <TableCell colSpan={12} sx={{ 
+                    textAlign: 'center', 
+                    py: 4, 
+                    color: (theme) => theme.palette.mode === 'light' ? '#6B7280' : '#ccc' 
+                  }}>
                     No calculation history found
                   </TableCell>
                 </TableRow>
               ) : (
                 historyData.map((row) => (
-                  <TableRow key={row.id} sx={{ '&:hover': { bgcolor: '#333' } }}>
+                  <TableRow key={row.id} sx={{ 
+                    '&:hover': { 
+                      bgcolor: (theme) => theme.palette.mode === 'light' ? '#F3F4F6' : '#333' 
+                    } 
+                  }}>
                     <TableCell>{row.id}</TableCell>
                     <TableCell>
                       <Chip
                         label={row.model_type}
                         size="small"
                         sx={{
-                          bgcolor: '#333',
-                          color: '#ffb3b3',
+                          bgcolor: (theme) => theme.palette.mode === 'light' ? '#983744' : '#ffb3b3',
+                          color: (theme) => theme.palette.mode === 'light' ? '#F9FAFB' : '#1a1a1a',
                           fontWeight: 'bold',
                         }}
                       />
@@ -150,22 +170,41 @@ const History: React.FC = () => {
                         label={row.input_params?.currency || 'N/A'}
                         size="small"
                         sx={{
-                          bgcolor: '#ffb3b3',
-                          color: '#1a1a1a',
+                          bgcolor: (theme) => theme.palette.mode === 'light' ? '#983744' : '#ffb3b3',
+                          color: (theme) => theme.palette.mode === 'light' ? '#F9FAFB' : '#1a1a1a',
                           fontWeight: 'bold',
                         }}
                       />
                     </TableCell>
                     <TableCell>
-                      <Typography sx={{ color: '#ffb3b3', fontWeight: 'bold' }}>
-                        {row.result?.price ? parseFloat(String(row.result.price)).toFixed(4) : 
-                         row.result?.black_scholes?.price ? parseFloat(String(row.result.black_scholes.price)).toFixed(4) :
-                         row.result?.binomial?.price ? parseFloat(String(row.result.binomial.price)).toFixed(4) :
-                         row.result?.monte_carlo?.price ? parseFloat(String(row.result.monte_carlo.price)).toFixed(4) : 'N/A'}
+                      <Typography sx={{ 
+                        color: (theme) => theme.palette.mode === 'light' ? '#983744' : '#ffb3b3', 
+                        fontWeight: 'bold' 
+                      }}>
+                        {(() => {
+                          // Debug: log the result structure
+                          console.log('Row result:', row.result);
+                          console.log('Row model_type:', row.model_type);
+                          
+                          if (row.result?.price) {
+                            return parseFloat(String(row.result.price)).toFixed(4);
+                          } else if (row.result?.black_scholes?.price) {
+                            return parseFloat(String(row.result.black_scholes.price)).toFixed(4);
+                          } else if (row.result?.binomial?.price) {
+                            return parseFloat(String(row.result.binomial.price)).toFixed(4);
+                          } else if (row.result?.monte_carlo?.price) {
+                            return parseFloat(String(row.result.monte_carlo.price)).toFixed(4);
+                          } else {
+                            return 'N/A';
+                          }
+                        })()}
                       </Typography>
                     </TableCell>
                     <TableCell>
-                      <Typography sx={{ color: '#ccc', fontSize: '0.875rem' }}>
+                      <Typography sx={{ 
+                        color: (theme) => theme.palette.mode === 'light' ? '#6B7280' : '#ccc', 
+                        fontSize: '0.875rem' 
+                      }}>
                         {row.input_params?.underlying_name && row.input_params?.underlying_isin 
                           ? `${row.input_params.underlying_name} (${row.input_params.underlying_isin})`
                           : row.label || '-'}

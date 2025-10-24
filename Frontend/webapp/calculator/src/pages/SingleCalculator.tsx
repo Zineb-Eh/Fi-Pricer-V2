@@ -17,6 +17,7 @@ import {
   IconButton,
   Popover,
   Chip,
+  FormHelperText,
 } from '@mui/material';
 import { Search as SearchIcon, Info as InfoIcon, CalendarToday as CalendarIcon } from '@mui/icons-material';
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
@@ -33,8 +34,8 @@ const SingleCalculator: React.FC = () => {
   const [formData, setFormData] = useState({
     strike_price: '',
     maturity: '',
-    risk_free_rate: '',
-    volatility: '',
+    risk_free_rate: '0.05',
+    volatility: '0.02',
     pricing_model: 'BlackScholes',
     option_type: 'call',
     binomial_steps: '',
@@ -293,6 +294,9 @@ const SingleCalculator: React.FC = () => {
         nb_simulations: parseInt(formData.monte_carlo_simulations) || 10000,
       };
 
+      console.log('Sending input to API:', input);
+      console.log('Form data:', formData);
+
         // Call the real API
         const result = await calculateOption(input);
         console.log('API result:', result);
@@ -365,55 +369,34 @@ const SingleCalculator: React.FC = () => {
           <Paper
             elevation={0}
             sx={{
-              bgcolor: '#1a1a1a',
+              bgcolor: 'background.paper',
               borderRadius: 2,
-              p: 1,
-              mb: 1,
+              p: 3,
+              mb: 2,
+              border: '1px solid',
+              borderColor: 'divider',
             }}
           >
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
               <Typography variant="h6" sx={{ 
-                color: 'white', 
+              color: 'text.primary', 
                 fontWeight: 'bold', 
-                fontSize: '0.9rem',
-                textAlign: 'left'
+              mb: 0.5,
+              fontSize: '1.125rem'
               }}>
-                Choose the stock
-              </Typography>
-              <IconButton
-                size="small"
-                onClick={(e) => handleInfoClick(e, searchType === 'isin' 
-                  ? "ISIN (International Securities Identification Number) est un code unique de 12 caractères qui identifie un titre financier. Exemple: FR0000120271 pour TotalEnergies."
-                  : "Recherchez par le nom de l'entreprise. Exemple: 'TotalEnergies', 'Airbus', 'BNP Paribas'. Le système trouvera automatiquement l'ISIN correspondant."
-                )}
-                sx={{ 
-                  ml: 1, 
-                  color: '#999',
-                  '&:hover': { 
-                    bgcolor: 'rgba(153, 153, 153, 0.1)' 
-                  }
-                }}
-              >
-                <InfoIcon fontSize="small" />
-              </IconButton>
-            </Box>
+              Stock
+            </Typography>
             
-            {/* Unified search bar */}
+            {/* Unified Search Bar */}
             <Box sx={{ 
               display: 'flex', 
               alignItems: 'center',
-              bgcolor: '#2a2a2a',
-              borderRadius: '12px', // Rounded corners
-              border: '1px solid #444', // Subtle border
+              bgcolor: (theme) => theme.palette.mode === 'light' ? '#F3F4F6' : 'background.default',
+              borderRadius: '24px',
+              border: '1px solid',
+              borderColor: (theme) => theme.palette.mode === 'light' ? '#E5E7EB' : 'divider',
               overflow: 'hidden',
               width: '100%',
               height: '56px',
-              '&:hover': {
-                borderColor: '#666',
-              },
-              '&:focus-within': {
-                borderColor: '#ffb3b3',
-              }
             }}>
               {/* ISIN dropdown button */}
               <Button
@@ -422,20 +405,47 @@ const SingleCalculator: React.FC = () => {
                   minWidth: '80px',
                   px: 2,
                   py: 0,
-                  bgcolor: '#333', // Slightly lighter background for dropdown
-                  color: 'white',
-                  borderRadius: '12px 0 0 12px', // Rounded left corners only
+                  bgcolor: (theme) => theme.palette.mode === 'light' ? '#F3F4F6 !important' : 'transparent',
+                  color: 'text.primary',
+                  borderRadius: '24px 0 0 24px',
                   textTransform: 'none',
                   fontSize: '0.875rem',
-                  fontWeight: 'bold',
+                  fontWeight: 'normal',
                   height: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 0.5,
+                  borderRight: (theme) => `1px solid ${theme.palette.mode === 'light' ? '#D1D5DB' : theme.palette.divider}`,
                   '&:hover': {
-                    bgcolor: '#444',
+                    bgcolor: (theme) => theme.palette.mode === 'light' ? '#E5E7EB' : 'rgba(255, 255, 255, 0.05)',
                   }
                 }}
-                endIcon={<Box sx={{ ml: 0.5, fontSize: '0.6rem', color: 'white' }}>▼</Box>}
+                endIcon={
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <IconButton
+                      size="small"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleInfoClick(e, searchType === 'isin' 
+                          ? "ISIN (International Securities Identification Number) est un code unique de 12 caractères qui identifie un titre financier. Exemple: FR0000120271 pour TotalEnergies."
+                          : "Recherchez par le nom de l'entreprise. Exemple: 'TotalEnergies', 'Airbus', 'BNP Paribas'. Le système trouvera automatiquement l'ISIN correspondant."
+                        );
+                      }}
+                      sx={{ 
+                        color: 'text.secondary',
+                        p: 0.5,
+                        '&:hover': { 
+                          bgcolor: (theme) => theme.palette.mode === 'light' ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.05)'
+                        }
+                      }}
+                    >
+                      <InfoIcon fontSize="small" />
+                    </IconButton>
+                    <Box sx={{ fontSize: '0.6rem', color: 'text.secondary', ml: 0.5 }}>▼</Box>
+                  </Box>
+                }
               >
-                {searchType === 'isin' ? 'ISIN' : 'Name'}
+                {searchType === 'isin' ? 'ISIN' : 'Nom'}
               </Button>
 
               {/* Search input */}
@@ -470,25 +480,35 @@ const SingleCalculator: React.FC = () => {
                     {...params}
                     placeholder={searchType === 'isin' ? "Rechercher un ISIN" : "Rechercher un nom"}
                     variant="standard"
+                    sx={{
+                      backgroundColor: (theme) => theme.palette.mode === 'light' ? '#F3F4F6 !important' : 'transparent',
+                      borderRadius: '0 24px 24px 0',
+                      height: '100%',
+                      '& .MuiInput-root': {
+                        backgroundColor: (theme) => theme.palette.mode === 'light' ? '#F3F4F6 !important' : 'transparent',
+                      },
+                      '& .MuiInput-input': {
+                        backgroundColor: (theme) => theme.palette.mode === 'light' ? '#F3F4F6 !important' : 'transparent',
+                      }
+                    }}
                     InputProps={{
                       ...params.InputProps,
                       disableUnderline: true,
                       sx: {
-                        color: 'white',
+                        color: 'text.primary',
                         px: 2,
                         py: 0,
                         fontSize: '1rem',
                         height: '100%',
-                        borderRadius: '0 12px 12px 0', // Rounded right corners only
                         '&::placeholder': {
-                          color: '#ccc',
+                          color: 'text.disabled',
                           opacity: 1,
                         }
                       },
                       endAdornment: (
                         <>
                           {underlyingLoading ? <CircularProgress color="inherit" size={20} /> : null}
-                          <SearchIcon sx={{ color: '#ccc', mr: 1 }} />
+                          <SearchIcon sx={{ color: 'text.secondary', mr: 1 }} />
                           {params.InputProps.endAdornment}
                         </>
                       ),
@@ -498,508 +518,480 @@ const SingleCalculator: React.FC = () => {
               />
             </Box>
 
+            {/* Selected Underlying Information */}
             {selectedUnderlying && (
-              <Box sx={{ mt: 2, p: 2, bgcolor: '#333', borderRadius: 1 }}>
-                <Typography variant="body2" sx={{ color: '#ccc' }}>
-                  Selected: {selectedUnderlying.name} ({selectedUnderlying.ticker}) - {selectedUnderlying.isin}
-                </Typography>
-                <Typography variant="h6" sx={{ color: '#ffb3b3', fontWeight: 'bold' }}>
-                  Current Price: {selectedUnderlying.current_price.toFixed(2)} {selectedUnderlying.currency}
+              <Box sx={{ mt: 0.5 }}>
+                <Typography variant="body2" sx={{ 
+                  color: (theme) => theme.palette.mode === 'light' ? '#374151' : '#F9FAFB',
+                  fontWeight: '500',
+                  fontSize: '0.875rem'
+                }}>
+                  <strong>{selectedUnderlying.name}</strong> ({selectedUnderlying.ticker}), {selectedUnderlying.isin}, <span style={{ color: '#983744', fontWeight: '600' }}>{selectedUnderlying.currency} {selectedUnderlying.current_price.toFixed(2)}</span>
                 </Typography>
               </Box>
             )}
             
             {/* Error message for underlying selection */}
             {underlyingError && (
-              <Alert severity="error" sx={{ mt: 0.3, bgcolor: '#ffebee', color: '#c62828' }}>
+              <Alert severity="error" sx={{ mt: 1, bgcolor: '#ffebee', color: '#c62828' }}>
                 {underlyingError}
               </Alert>
             )}
           </Paper>
 
-          {/* Choose calculation parameters section */}
+
+
+          {/* Calculation Parameters Section */}
           <Paper
             elevation={0}
             sx={{
               bgcolor: '#1a1a1a',
               borderRadius: 2,
-              p: 1,
+              p: 3,
               mb: 1,
             }}
           >
-            <Typography variant="h6" sx={{ color: 'white', mb: 1, fontWeight: 'bold', fontSize: '0.9rem' }}>
-              Choose calculation parameters
-            </Typography>
 
-            {error && (
-              <Alert severity="error" sx={{ mb: 1, bgcolor: '#ffebee', color: '#c62828' }}>
-                {error}
-              </Alert>
-            )}
-
-            {/* Input fields grid */}
-            <Box sx={{ 
-              display: 'grid', 
-              gridTemplateColumns: '1fr 1fr', 
-              gap: 0.8,
-              mb: 1
+            {/* Calculation parameters Section */}
+            <Typography variant="h6" sx={{ 
+              color: 'white', 
+              fontWeight: 'bold', 
+              mb: 0.5
             }}>
-              <Box sx={{ position: 'relative' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3, mb: 0.3 }}>
-                  <Typography variant="body2" sx={{ color: 'white', fontSize: '12px', fontWeight: 500 }}>
-                    Time to Maturity (T) in years*
+              Calculation parameters              
                   </Typography>
-                  <IconButton
-                    size="small"
-                    onClick={(e) => handleInfoClick(e, "Durée restante jusqu'à l'expiration de l'option en années. Utilisez les boutons rapides ou sélectionnez une date précise.")}
-                    sx={{ color: '#ccc', '&:hover': { color: 'white' } }}
-                  >
-                    <InfoIcon fontSize="small" />
-                  </IconButton>
-                </Box>
-                
-                {/* Mode selection */}
-                <Box sx={{ display: 'flex', gap: 0.5, mb: 1 }}>
-                  <Chip
-                    label="Durée"
-                    size="small"
+            
+            {/* Duration Type Selection */}
+            <Box sx={{ mb: 1, display: 'flex', gap: 0, alignItems: 'center' }}>
+                <Button
                     onClick={() => setMaturityType('duration')}
                     sx={{
-                      bgcolor: maturityType === 'duration' ? '#ffb3b3' : '#333',
-                      color: maturityType === 'duration' ? '#1a1a1a' : 'white',
-                      cursor: 'pointer',
-                      '&:hover': { bgcolor: maturityType === 'duration' ? '#ffb3b3' : '#555' }
-                    }}
-                  />
-                  <Chip
-                    label="Calendrier"
-                    size="small"
+                    backgroundColor: maturityType === 'duration' ? '#983744' : '#FFE4E6',
+                    color: maturityType === 'duration' ? 'white' : '#983744',
+                    borderRadius: maturityType === 'duration' ? '20px' : '4px',
+                    px: 2,
+                    py: 1,
+                    textTransform: 'none',
+                    fontWeight: '400',
+                    fontSize: '0.85rem',
+                    minWidth: '90px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.6,
+                    border: 'none',
+                    boxShadow: 'none',
+                    mr: 0.5,
+                    '&:hover': {
+                      backgroundColor: maturityType === 'duration' ? '#7A2F3A' : '#FFD1D5',
+                      boxShadow: 'none',
+                    }
+                  }}
+                >
+                  {maturityType === 'duration' && <Box sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>✓</Box>}
+                  Duration
+                </Button>
+                <Button
                     onClick={() => setMaturityType('calendar')}
                     sx={{
-                      bgcolor: maturityType === 'calendar' ? '#ffb3b3' : '#333',
-                      color: maturityType === 'calendar' ? '#1a1a1a' : 'white',
-                      cursor: 'pointer',
-                      '&:hover': { bgcolor: maturityType === 'calendar' ? '#ffb3b3' : '#555' }
-                    }}
-                  />
+                    backgroundColor: maturityType === 'calendar' ? '#983744' : '#FFE4E6',
+                    color: maturityType === 'calendar' ? 'white' : '#983744',
+                    borderRadius: maturityType === 'calendar' ? '20px' : '4px',
+                    px: 2,
+                    py: 1,
+                    textTransform: 'none',
+                    fontWeight: '400',
+                    fontSize: '0.85rem',
+                    minWidth: '110px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.6,
+                    border: 'none',
+                    boxShadow: 'none',
+                    '&:hover': {
+                      backgroundColor: maturityType === 'calendar' ? '#7A2F3A' : '#FFD1D5',
+                      boxShadow: 'none',
+                    }
+                  }}
+                >
+                  {maturityType === 'calendar' && <Box sx={{ fontSize: '0.9rem', fontWeight: 'bold' }}>✓</Box>}
+                  Specific date
+                </Button>
+
+                {/* Option Type Selection */}
+                <Box sx={{ ml: 50, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 0.5 }}>
+                  <Typography variant="body2" sx={{ color: (theme) => theme.palette.mode === 'light' ? '#ccc' : '#9CA3AF', fontSize: '0.85rem' }}>
+                    Option Type*
+                  </Typography>
+                  <Box sx={{
+                    display: 'flex',
+                    borderRadius: '12px',
+                    overflow: 'hidden',
+                    width: 'fit-content',
+                  }}>
+                    <Button
+                      onClick={() => setFormData(prev => ({ ...prev, option_type: 'call' }))}
+                      sx={{
+                        bgcolor: formData.option_type === 'call' ? '#983744' : '#FFE4E6',
+                        color: formData.option_type === 'call' ? 'white' : '#983744',
+                        textTransform: 'none',
+                        fontWeight: formData.option_type === 'call' ? 'bold' : 'normal',
+                        px: 2,
+                        py: 1,
+                        fontSize: '0.9rem',
+                        borderRadius: '12px',
+                        border: 'none',
+                        minWidth: 80,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 0.5,
+                        '&:hover': {
+                          bgcolor: formData.option_type === 'call' ? '#7A2F3A' : '#FFD1D5',
+                        },
+                      }}
+                    >
+                      {formData.option_type === 'call' && <Box sx={{ fontSize: '1rem', fontWeight: 'bold' }}>✓</Box>}
+                      Call
+                    </Button>
+                    <Button
+                      onClick={() => setFormData(prev => ({ ...prev, option_type: 'put' }))}
+                      sx={{
+                        bgcolor: formData.option_type === 'put' ? '#983744' : '#FFE4E6',
+                        color: formData.option_type === 'put' ? 'white' : '#983744',
+                        textTransform: 'none',
+                        fontWeight: formData.option_type === 'put' ? 'bold' : 'normal',
+                        px: 2,
+                        py: 1,
+                        fontSize: '0.9rem',
+                        borderRadius: '12px',
+                        border: 'none',
+                        minWidth: 80,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 0.5,
+                        '&:hover': {
+                          bgcolor: formData.option_type === 'put' ? '#7A2F3A' : '#FFD1D5',
+                        },
+                      }}
+                    >
+                      {formData.option_type === 'put' && <Box sx={{ fontSize: '1rem', fontWeight: 'bold' }}>✓</Box>}
+                      Put
+                    </Button>
+                  </Box>
+                </Box>
                 </Box>
 
-                {/* Duration mode */}
-                {maturityType === 'duration' && (
-                  <Box sx={{ mb: 1 }}>
-                    <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mb: 1 }}>
-                      <AuthTextField
-                        type="number"
+            {/* Duration Input Fields */}
+            {maturityType === 'duration' && (
+              <Box sx={{
+                display: 'flex',
+                gap: 1.5,
+                mb: 0,
+                alignItems: 'center',
+                ml: 0,
+                mt: 1
+              }}>
+                <TextField
                         value={durationValue}
                         onChange={(e) => handleDurationChange(e.target.value)}
-                        placeholder="30"
-                        inputProps={{ min: 1, step: 1 }}
-                        sx={{ width: '80px' }}
-                      />
-                      <FormControl size="small" sx={{ minWidth: 100 }}>
+                  variant="outlined"
+                  type="number"
+                  placeholder="Value"
+                  inputProps={{ min: 1 }}
+                  sx={{ 
+                    width: 80,
+                    '& .MuiOutlinedInput-root': {
+                      backgroundColor: (theme) => theme.palette.mode === 'light' ? '#F5F5F5' : '#2a2f34',
+                      borderRadius: '0',
+                      height: '36px',
+                      '& fieldset': {
+                        border: 'none',
+                        borderBottom: (theme) => `1px solid ${theme.palette.mode === 'light' ? 'rgba(0, 0, 0, 0.23)' : 'rgba(247, 249, 251, 0.35)'}`,
+                      },
+                      '&:hover fieldset': {
+                        borderBottom: (theme) => `1px solid ${theme.palette.mode === 'light' ? 'rgba(0, 0, 0, 0.4)' : 'rgba(247, 249, 251, 0.5)'}`,
+                      },
+                      '&.Mui-focused fieldset': {
+                        borderBottom: (theme) => `2px solid ${theme.palette.mode === 'light' ? '#1976d2' : 'rgba(247, 249, 251, 0.8)'}`,
+                      },
+                    },
+                    '& .MuiInputBase-input': {
+                      padding: '8px 12px',
+                      fontSize: '0.85rem',
+                      color: (theme) => theme.palette.mode === 'light' ? '#1A1A1A' : '#FFFFFF',
+                    },
+                  }}
+                />
+                <FormControl sx={{ minWidth: 90 }}>
                         <Select
                           value={durationUnit}
                           onChange={(e) => handleDurationUnitChange(e.target.value as 'days' | 'months' | 'years')}
                           sx={{
-                            bgcolor: '#2a2a2a',
-                            color: 'white',
+                      backgroundColor: (theme) => theme.palette.mode === 'light' ? '#F5F5F5' : '#2a2f34',
+                      borderRadius: '0',
+                      height: '36px',
                             '& .MuiOutlinedInput-notchedOutline': {
-                              borderColor: '#444',
+                        border: 'none',
+                        borderBottom: (theme) => `1px solid ${theme.palette.mode === 'light' ? 'rgba(0, 0, 0, 0.23)' : 'rgba(247, 249, 251, 0.35)'}`,
                             },
                             '&:hover .MuiOutlinedInput-notchedOutline': {
-                              borderColor: '#666',
+                        borderBottom: (theme) => `1px solid ${theme.palette.mode === 'light' ? 'rgba(0, 0, 0, 0.4)' : 'rgba(247, 249, 251, 0.5)'}`,
                             },
                             '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                              borderColor: '#ffb3b3',
+                        borderBottom: (theme) => `2px solid ${theme.palette.mode === 'light' ? '#1976d2' : 'rgba(247, 249, 251, 0.8)'}`,
+                      },
+                      '& .MuiSelect-select': {
+                        padding: '8px 12px',
+                        fontSize: '0.85rem',
+                        color: (theme) => theme.palette.mode === 'light' ? '#1A1A1A' : '#FFFFFF',
                             },
-                            '& .MuiSvgIcon-root': {
-                              color: 'white',
-                            },
-                          }}
-                        >
-                          <MenuItem value="days">Jours</MenuItem>
-                          <MenuItem value="months">Mois</MenuItem>
-                          <MenuItem value="years">Années</MenuItem>
+                    }}
+                  >
+                    <MenuItem value="days" sx={{ fontSize: '0.85rem' }}>Days</MenuItem>
+                    <MenuItem value="months" sx={{ fontSize: '0.85rem' }}>Months</MenuItem>
+                    <MenuItem value="years" sx={{ fontSize: '0.85rem' }}>Years</MenuItem>
                         </Select>
                       </FormControl>
                     </Box>
-                    {durationValue && !isNaN(parseFloat(durationValue)) && parseFloat(durationValue) > 0 && (
-                      <Typography variant="body2" sx={{ color: '#ffb3b3', fontSize: '0.75rem' }}>
-                        Date de maturité: {(() => {
-                          const result = getMaturityDateFromDuration(parseFloat(durationValue), durationUnit);
-                          console.log('getMaturityDateFromDuration result:', result, typeof result);
-                          return String(result);
-                        })()}
-                      </Typography>
-                    )}
-                  </Box>
-                )}
+            )}
 
-                {/* Calendar mode */}
-                {maturityType === 'calendar' && (
-                  <Box sx={{ mb: 1 }}>
+            {/* Calendar Date Picker */}
+            {maturityType === 'calendar' && (
                     <LocalizationProvider dateAdapter={AdapterDateFns}>
                       <DatePicker
-                        label="Sélectionner une date d'expiration"
+                  label="Maturity Date"
                         value={selectedDate}
-                        onChange={handleDateSelect}
+                  onChange={(newValue) => setSelectedDate(newValue)}
                         minDate={new Date()}
-                        slotProps={{
-                          textField: {
-                            size: 'small',
-                            sx: {
-                              width: '100%',
-                              '& .MuiOutlinedInput-root': {
-                                bgcolor: '#2a2a2a',
-                                color: 'white',
-                                height: '40px',
-                                borderRadius: '8px',
-                                '& fieldset': {
-                                  borderColor: '#444',
-                                  borderRadius: '8px',
-                                },
-                                '&:hover fieldset': {
-                                  borderColor: '#666',
-                                },
-                                '&.Mui-focused fieldset': {
-                                  borderColor: '#ffb3b3',
-                                },
-                              },
-                              '& .MuiInputLabel-root': {
-                                color: '#999',
-                                fontSize: '0.875rem',
-                                '&.Mui-focused': {
-                                  color: '#ffb3b3',
-                                },
-                                '&.MuiInputLabel-shrink': {
-                                  color: '#ffb3b3',
-                                },
-                              },
-                              '& .MuiInputBase-input': {
-                                padding: '10px 14px',
-                                fontSize: '0.875rem',
-                              },
-                            }
-                          }
-                        }}
                       />
                     </LocalizationProvider>
-                    {selectedDate && (
-                      <Typography variant="body2" sx={{ color: '#ffb3b3', fontSize: '0.75rem', mt: 0.5 }}>
-                        Date de maturité: {(() => {
+            )}
+
+            {/* Maturity calculated text */}
+            <Typography variant="body2" sx={{ color: (theme) => theme.palette.mode === 'light' ? '#9CA3AF !important' : '#9CA3AF !important', fontSize: '0.875rem', mt: 0.2, fontStyle: 'italic' }}>
+              *Maturity calculated until {(() => {
+                  if (maturityType === 'duration' && durationValue && !isNaN(parseFloat(durationValue)) && parseFloat(durationValue) > 0) {
+                    const result = getMaturityDateFromDuration(parseFloat(durationValue), durationUnit);
+                    return String(result);
+                  } else if (maturityType === 'calendar' && selectedDate) {
                           const day = selectedDate.getDate().toString().padStart(2, '0');
                           const month = (selectedDate.getMonth() + 1).toString().padStart(2, '0');
                           const year = selectedDate.getFullYear();
                           return `${day}/${month}/${year}`;
+                  }
+                  return '';
                         })()}
                       </Typography>
-                    )}
-                  </Box>
-                )}
 
-                {/* Hidden maturity field for calculations */}
-                <input
-                  type="hidden"
-                  name="maturity"
-                  value={formData.maturity}
-                />
-
-              </Box>
-
-              <Box sx={{ position: 'relative' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3, mb: 0.3 }}>
-                  <Typography variant="body2" sx={{ color: 'white', fontSize: '12px', fontWeight: 500 }}>
-                    Risk-free Rate (r)* - Format: 0.01 pour 1%
-                  </Typography>
-                  <IconButton
-                    size="small"
-                    onClick={(e) => handleInfoClick(e, "Taux d'intérêt sans risque (généralement le taux des obligations d'État). Format décimal: 0.01 = 1%, 0.05 = 5%")}
-                    sx={{ color: '#ccc', '&:hover': { color: 'white' } }}
-                  >
-                    <InfoIcon fontSize="small" />
-                  </IconButton>
+            
+            <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', md: 'row' } }}>
+              {/* Left Column */}
+              <Box sx={{ flex: 1 }}>
+                <Box sx={{ mb: -1 }}>
+                  <AuthTextField
+                    margin="normal"
+                    required
+                    fullWidth
+                    name="volatility"
+                    label="Volatility (σ) *"
+                    type="number"
+                    autoComplete="volatility"
+                    value={formData.volatility}
+                    onChange={handleFormChange}
+                    placeholder="Ex: 0.2 (20%)"
+                    inputProps={{ step: 0.01, min: 0, max: 1 }}
+                    sx={{
+                      '& .MuiInputBase-input': {
+                        paddingTop: 12,
+                        paddingBottom: 12,
+                      },
+                    }}
+                  />
                 </Box>
-              <AuthTextField
+                
+                <Box sx={{ mb: -1 }}>
+                  <AuthTextField
+                    margin="normal"
+                    required
+                    fullWidth
                 name="risk_free_rate"
-                type="number"
+                    label="Risk-free Rate (r) *"
+                    type="number"
+                    autoComplete="risk-free-rate"
                 value={formData.risk_free_rate}
                 onChange={handleFormChange}
-                required
-                placeholder="Ex: 0.01 pour 1%"
-                inputProps={{ step: 0.001 }}
+                    placeholder="Ex: 0.05 (5%)"
+                    inputProps={{ step: 0.001, min: 0 }}
+                    sx={{
+                      '& .MuiInputBase-input': {
+                        paddingTop: 12,
+                        paddingBottom: 12,
+                      },
+                    }}
               />
               </Box>
 
-              <Box sx={{ position: 'relative' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3, mb: 0.3 }}>
-                  <Typography variant="body2" sx={{ color: 'white', fontSize: '12px', fontWeight: 500 }}>
-                    Volatility (σ) - Format: 0.2 pour 20%
-                  </Typography>
-                  <IconButton
-                    size="small"
-                    onClick={(e) => handleInfoClick(e, "Volatilité de l'actif sous-jacent (variabilité des prix). Format décimal: 0.2 = 20%, 0.3 = 30%. Plus la volatilité est élevée, plus l'option est chère")}
-                    sx={{ color: '#ccc', '&:hover': { color: 'white' } }}
-                  >
-                    <InfoIcon fontSize="small" />
-                  </IconButton>
+                <Box sx={{ mb: -1 }}>
+                  <AuthTextField
+                    margin="normal"
+                    required
+                    fullWidth
+                    name="strike_price"
+                    label="Strike Price (K) *"
+                    type="number"
+                    autoComplete="strike-price"
+                    value={formData.strike_price}
+                    onChange={handleFormChange}
+                    placeholder="Ex: 100"
+                    inputProps={{ step: 0.01, min: 0 }}
+                    sx={{
+                      '& .MuiInputBase-input': {
+                        paddingTop: 12,
+                        paddingBottom: 12,
+                      },
+                    }}
+                  />
                 </Box>
-              <AuthTextField
-                name="volatility"
-                type="number"
-                value={formData.volatility}
-                onChange={handleFormChange}
-                placeholder="Ex: 0.2 pour 20%"
-                inputProps={{ step: 0.001 }}
-              />
+                
               </Box>
 
-              <Box sx={{ position: 'relative' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3, mb: 0.3 }}>
-                  <Typography variant="body2" sx={{ color: 'white', fontSize: '12px', fontWeight: 500 }}>
-                    Pricing model*
-                  </Typography>
-                  <IconButton
-                    size="small"
-                    onClick={(e) => handleInfoClick(e, "Modèle de calcul utilisé pour évaluer l'option. Black-Scholes: modèle continu classique. Binomial: modèle discret par étapes. Monte Carlo: simulation aléatoire")}
-                    sx={{ color: '#ccc', '&:hover': { color: 'white' } }}
-                  >
-                    <InfoIcon fontSize="small" />
-                  </IconButton>
-                </Box>
-                <FormControl>
-                  <Select
+              {/* Right Column */}
+              <Box sx={{ flex: 1 }}>
+                {/* Pricing Model */}
+                <Box sx={{ mb: -1 }}>
+                  <AuthTextField
+                    margin="normal"
+                    required
+                    fullWidth
                     name="pricing_model"
+                    label="Pricing model *"
+                    select
                     value={formData.pricing_model}
                     onChange={handleFormChange}
+                    placeholder="Ex: Black-Scholes"
                     sx={{
-                      color: 'white',
-                      bgcolor: '#2a2f34',
-                      borderRadius: '4px 4px 0 0',
-                      minHeight: 56,
-                      '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
-                      '& .MuiSvgIcon-root': { color: 'white' },
-                      '& .MuiSelect-select': {
-                        py: 2,
-                        px: 2,
-                        borderBottom: '1px solid rgba(247, 249, 251, 0.35)',
-                        '&:hover': {
-                          borderBottom: '1px solid rgba(247, 249, 251, 0.5)',
+                      '& .MuiInputBase-input': {
+                        paddingTop: 12,
+                        paddingBottom: 12,
                         },
-                        '&:focus': {
-                          borderBottom: '1px solid rgba(247, 249, 251, 0.8)',
-                        }
-                      },
-                      '&:before': { borderBottom: '1px solid rgba(247, 249, 251, 0.35)' },
-                      '&:hover:before': { borderBottom: '1px solid rgba(247, 249, 251, 0.5)' },
-                      '&:after': { borderBottom: '1px solid rgba(247, 249, 251, 0.8)' },
                     }}
                   >
                     <MenuItem value="BlackScholes">Black-Scholes</MenuItem>
                     <MenuItem value="Binomial">Binomial</MenuItem>
                     <MenuItem value="MonteCarlo">Monte Carlo</MenuItem>
                     <MenuItem value="All">All Models</MenuItem>
-                  </Select>
-                </FormControl>
-              </Box>
+                  </AuthTextField>
             </Box>
 
-          {/* Strike Price - Full width */}
-          <Box sx={{ mb: 1 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
-                <Typography variant="body2" sx={{ color: 'white', fontSize: '13px', fontWeight: 500 }}>
-                  Strike Price (K)*
-                </Typography>
-                <IconButton
-                  size="small"
-                  onClick={(e) => handleInfoClick(e, "Prix d'exercice de l'option (prix auquel l'acheteur peut acheter/vendre l'actif). Doit être positif")}
-                  sx={{ color: '#ccc', '&:hover': { color: 'white' } }}
-                >
-                  <InfoIcon fontSize="small" />
-                </IconButton>
-              </Box>
-            <AuthTextField
-              name="strike_price"
-              type="number"
-              value={formData.strike_price}
+                
+                {/* Monte Carlo Parameters - Only show when Monte Carlo is selected */}
+                {(formData.pricing_model === 'MonteCarlo' || formData.pricing_model === 'All') && (
+                  <Box sx={{ mb: -1 }}>
+                    <AuthTextField
+                      margin="normal"
+                      required
+                      fullWidth
+                      name="monte_carlo_simulations"
+                      label="Number of Simulations *"
+                      type="number"
+                      autoComplete="simulations"
+                      value={formData.monte_carlo_simulations}
               onChange={handleFormChange}
-              required
-              placeholder="Placeholder"
-              fullWidth
-              inputProps={{ step: 0.01 }}
+                      placeholder="Ex: 10000"
+                      inputProps={{ min: 1000, max: 1000000 }}
+                      sx={{
+                        '& .MuiInputBase-input': {
+                          paddingTop: 12,
+                          paddingBottom: 12,
+                        },
+                      }}
             />
             </Box>
+                )}
 
-            {/* Conditional fields for Binomial and Monte Carlo */}
+                {/* Binomial Parameters - Only show when Binomial is selected */}
             {(formData.pricing_model === 'Binomial' || formData.pricing_model === 'All') && (
-              <Box sx={{ mb: 1 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3, mb: 0.3 }}>
-                  <Typography variant="body2" sx={{ color: 'white', fontSize: '12px', fontWeight: 500 }}>
-                    Binomial Steps (N)*
-                  </Typography>
-                  <IconButton
-                    size="small"
-                    onClick={(e) => handleInfoClick(e, "Nombre d'étapes dans l'arbre binomial. Plus le nombre est élevé, plus le calcul est précis mais plus lent. Recommandé: 100-1000")}
-                    sx={{ color: '#ccc', '&:hover': { color: 'white' } }}
-                  >
-                    <InfoIcon fontSize="small" />
-                  </IconButton>
-                </Box>
-              <AuthTextField
+                  <Box sx={{ mb: -1 }}>
+                    <AuthTextField
+                      margin="normal"
+                      required
+                      fullWidth
                 name="binomial_steps"
-                type="number"
+                      label="Binomial Steps (N) *"
+                      type="number"
+                      autoComplete="steps"
                 value={formData.binomial_steps}
                 onChange={handleFormChange}
-                required
                 placeholder="Ex: 100"
-                fullWidth
-                inputProps={{ step: 1 }}
+                      inputProps={{ min: 1 }}
+                      sx={{
+                        '& .MuiInputBase-input': {
+                          paddingTop: 12,
+                          paddingBottom: 12,
+                        },
+                      }}
               />
               </Box>
             )}
 
-            {(formData.pricing_model === 'MonteCarlo' || formData.pricing_model === 'All') && (
-              <Box sx={{ mb: 1 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3, mb: 0.3 }}>
-                  <Typography variant="body2" sx={{ color: 'white', fontSize: '12px', fontWeight: 500 }}>
-                    Monte Carlo Simulations (M)*
-                  </Typography>
-                  <IconButton
-                    size="small"
-                    onClick={(e) => handleInfoClick(e, "Nombre de simulations Monte Carlo. Plus le nombre est élevé, plus le calcul est précis mais plus lent. Recommandé: 10000-100000")}
-                    sx={{ color: '#ccc', '&:hover': { color: 'white' } }}
-                  >
-                    <InfoIcon fontSize="small" />
-                  </IconButton>
-                </Box>
-              <AuthTextField
-                name="monte_carlo_simulations"
-                type="number"
-                value={formData.monte_carlo_simulations}
-                onChange={handleFormChange}
-                required
-                placeholder="Ex: 10000"
-                fullWidth
-                inputProps={{ step: 1000 }}
-              />
-              </Box>
-            )}
-
-            {/* Option Type Toggle */}
-            <Box sx={{ mb: 1 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3, mb: 0.8 }}>
-                <Typography variant="body1" sx={{ color: 'white', fontWeight: 'bold', fontSize: '0.8rem' }}>
-                  Type
-                </Typography>
-                <IconButton
-                  size="small"
-                  onClick={(e) => handleInfoClick(e, "Type d'option: Call = droit d'acheter l'actif au prix d'exercice. Put = droit de vendre l'actif au prix d'exercice")}
-                  sx={{ color: '#ccc', '&:hover': { color: 'white' } }}
-                >
-                  <InfoIcon fontSize="small" />
-                </IconButton>
-              </Box>
-              <Box sx={{
-                display: 'flex',
-                bgcolor: '#333',
-                borderRadius: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.23)',
-                overflow: 'hidden',
-                width: 'fit-content',
-              }}>
-                <Button
-                  onClick={() => setFormData(prev => ({ ...prev, option_type: 'call' }))}
-                  sx={{
-                    bgcolor: formData.option_type === 'call' ? '#d32f2f' : 'transparent',
-                    color: 'white',
-                    textTransform: 'none',
-                    fontWeight: formData.option_type === 'call' ? 'bold' : 'normal',
-                    px: 3,
-                    py: 1.5,
-                    fontSize: '1rem',
-                    borderRadius: 0,
-                    border: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1,
-                    minWidth: 120,
-                    justifyContent: 'flex-start',
-                    '&:hover': {
-                      bgcolor: formData.option_type === 'call' ? '#c62828' : 'rgba(255, 255, 255, 0.08)',
-                    },
-                  }}
-                >
-                  {formData.option_type === 'call' && (
-                    <Box sx={{
-                      width: 16,
-                      height: 16,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '12px',
-                      fontWeight: 'bold'
-                    }}>
-                      ✓
-                    </Box>
-                  )}
-                  Call option
-                </Button>
-                <Button
-                  onClick={() => setFormData(prev => ({ ...prev, option_type: 'put' }))}
-                  sx={{
-                    bgcolor: formData.option_type === 'put' ? '#d32f2f' : 'transparent',
-                    color: 'white',
-                    textTransform: 'none',
-                    fontWeight: formData.option_type === 'put' ? 'bold' : 'normal',
-                    px: 3,
-                    py: 1.5,
-                    fontSize: '1rem',
-                    borderRadius: 0,
-                    border: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1,
-                    minWidth: 120,
-                    justifyContent: 'flex-start',
-                    '&:hover': {
-                      bgcolor: formData.option_type === 'put' ? '#c62828' : 'rgba(255, 255, 255, 0.08)',
-                    },
-                  }}
-                >
-                  {formData.option_type === 'put' && (
-                    <Box sx={{
-                      width: 16,
-                      height: 16,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '12px',
-                      fontWeight: 'bold'
-                    }}>
-                      ✓
-                    </Box>
-                  )}
-                  Put option
-                </Button>
               </Box>
             </Box>
 
+            {error && (
+              <Alert severity="error" sx={{ mt: 2, bgcolor: '#ffebee', color: '#c62828' }}>
+                {error}
+              </Alert>
+            )}
+
           {/* Calculate Button */}
-          <Box sx={{ display: 'flex', justifyContent: 'center', mt: 0.3 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
               <Button
                 type="submit"
                 variant="contained"
                 sx={{
-                  bgcolor: '#ffb3b3',
-                  color: '#1a1a1a',
+                  '&.MuiButton-root': {
+                    bgcolor: '#983744 !important',
+                    color: 'white !important',
+                  },
+                  '&.MuiButton-contained': {
+                    bgcolor: '#983744 !important',
+                    color: 'white !important',
+                  },
+                  textTransform: 'none',
                   fontWeight: 'bold',
-                  py: 0.8,
                   px: 2,
-                  borderRadius: 2,
-                  '&:hover': { bgcolor: '#ff9c9c' },
+                  py: 1,
+                  fontSize: '0.9rem',
+                  borderRadius: '12px',
+                  border: 'none',
+                  minWidth: 80,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 0.5,
+                  '&:hover': {
+                    bgcolor: '#7A2F3A !important',
+                    '&.MuiButton-root': {
+                      bgcolor: '#7A2F3A !important',
+                    },
+                    '&.MuiButton-contained': {
+                      bgcolor: '#7A2F3A !important',
+                    },
+                  },
+                  '&:disabled': {
+                    bgcolor: '#D1D5DB !important',
+                    color: '#9CA3AF !important',
+                    '&.MuiButton-root': {
+                      bgcolor: '#D1D5DB !important',
+                      color: '#9CA3AF !important',
+                    },
+                    '&.MuiButton-contained': {
+                      bgcolor: '#D1D5DB !important',
+                      color: '#9CA3AF !important',
+                    },
+                  },
                 }}
                 disabled={loading}
               >
-                {loading ? <CircularProgress size={24} color="inherit" /> : 'Calculate Option Price'}
+                {loading ? <CircularProgress size={24} color="inherit" /> : 'Calculate'}
               </Button>
             </Box>
           </Paper>
