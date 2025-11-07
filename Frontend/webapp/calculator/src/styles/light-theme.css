@@ -1,0 +1,114 @@
+/* Light Mode Styles - Simple et efficace */
+.light-theme {
+  background-color: #ffffff !important;
+  color: #1d1b20 !important;
+}
+
+/* Styles spécifiques pour les pages en light mode */
+.light-theme .page-container {
+  background-color: #ffffff !important;
+  color: #1d1b20 !important;
+  min-height: 100vh;
+}
+
+.light-theme .card {
+  background-color: #ffffff !important;
+  color: #1d1b20 !important;
+  border: 1px solid #e0e0e0 !important;
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1) !important;
+  border-radius: 8px;
+}
+
+.light-theme .button-primary {
+  background-color: #fca2ae !important;
+  color: #1d1b20 !important;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-weight: bold;
+}
+
+.light-theme .button-outlined {
+  background-color: transparent !important;
+  color: #ba1537 !important;
+  border: 1px solid #ba1537 !important;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-weight: 500;
+}
+
+.light-theme .text-primary {
+  color: #1d1b20 !important;
+  font-weight: 500;
+}
+
+.light-theme .text-secondary {
+  color: #524343 !important;
+  font-weight: 400;
+}
+
+.light-theme .welcome-text {
+  color: #4a8cca !important;
+  font-weight: bold;
+  font-size: 2.5rem;
+}
+
+/* Override Material-UI pour forcer les bonnes couleurs */
+.light-theme .MuiCard-root,
+.light-theme .MuiPaper-root,
+.light-theme .MuiCardContent-root {
+  background-color: #ffffff !important;
+  color: #1d1b20 !important;
+}
+
+.light-theme .MuiButton-contained {
+  background-color: #fca2ae !important;
+  color: #1d1b20 !important;
+}
+
+.light-theme .MuiButton-outlined {
+  background-color: transparent !important;
+  color: #ba1537 !important;
+  border-color: #ba1537 !important;
+}
+
+.light-theme .MuiTypography-root {
+  color: #1d1b20 !important;
+}
+
+.light-theme .MuiTypography-h3 {
+  color: #4a8cca !important;
+}
+
+/* Styles pour les champs de saisie et dropdowns */
+.light-theme .MuiInputBase-root,
+.light-theme .MuiTextField-root,
+.light-theme .MuiSelect-root,
+.light-theme .MuiOutlinedInput-root {
+  background-color: #f5f5f5 !important;
+  color: #1d1b20 !important;
+}
+
+.light-theme .MuiInputBase-input,
+.light-theme .MuiOutlinedInput-input {
+  color: #1d1b20 !important;
+}
+
+.light-theme .MuiSelect-select {
+  color: #1d1b20 !important;
+  background-color: #f5f5f5 !important;
+}
+
+.light-theme .MuiFormLabel-root,
+.light-theme .MuiInputLabel-root {
+  color: #1d1b20 !important;
+}
+
+.light-theme .MuiMenuItem-root {
+  background-color: #ffffff !important;
+  color: #1d1b20 !important;
+}
+
+.light-theme .MuiMenuItem-root:hover {
+  background-color: #f5f5f5 !important;
+}

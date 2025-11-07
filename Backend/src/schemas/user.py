@@ -9,6 +9,18 @@ class UserBase(BaseModel):
 class UserCreate(UserBase):
     password: str
 
+class UserUpdate(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
+    email: EmailStr
+    username: str
+
+class PasswordChange(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
+    current_password: str
+    new_password: str
+
 class User(UserBase):
     id: int
     is_active: bool
