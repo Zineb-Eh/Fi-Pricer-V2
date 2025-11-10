@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import SendIcon from "@mui/icons-material/Send"; // en haut du fichier
 import {
   Box,
   Paper,
@@ -40,6 +39,7 @@ import { useNavigate } from "react-router-dom";
 import { useTheme } from "../contexts/ThemeContext";
 import api from "../services/api";
 import { sendContactMessage } from "../services/api";
+import { SUPPORT_EMAILS } from "../contacts";
 
 const Settings: React.FC = () => {
   const { theme, setTheme } = useTheme();
@@ -932,7 +932,7 @@ const Settings: React.FC = () => {
             <Button
               variant="contained"
               onClick={() =>
-                window.open("mailto:support@example.com", "_blank")
+                window.open(`mailto:${SUPPORT_EMAILS.join(",")}`, "_blank")
               }
               sx={{
                 width: "20%",
