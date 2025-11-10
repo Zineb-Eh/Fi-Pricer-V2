@@ -33,6 +33,8 @@ import {
   Edit as EditIcon,
   Check as CheckIcon,
   Close as CloseIcon,
+  ForwardToInbox as ForwardToInboxIcon,
+  SupportAgent as SupportAgentIcon,
 } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../contexts/ThemeContext";
@@ -231,10 +233,15 @@ const Settings: React.FC = () => {
         minHeight: "100vh",
         p: 3,
         backgroundColor: (theme) =>
-          theme.palette.mode === "light" ? "#F8F9FA" : "#111827",
+          theme.palette.mode === "light"
+            ? "linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(250, 250, 250, 0.9) 100%)"
+            : "linear-gradient(135deg, rgba(26, 26, 26, 0.8) 0%, rgba(30, 30, 30, 0.6) 100%)",
+
         "& *": {
           color: (theme) =>
-            theme.palette.mode === "light" ? "#111827" : "#F9FAFB",
+            theme.palette.mode === "light"
+              ? "linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(250, 250, 250, 0.9) 100%)"
+              : "linear-gradient(135deg, rgba(26, 26, 26, 0.8) 0%, rgba(30, 30, 30, 0.6) 100%)",
         },
       }}
     >
@@ -263,14 +270,14 @@ const Settings: React.FC = () => {
             sx={{
               height: "100%",
               backgroundColor: (theme) =>
-                theme.palette.mode === "light" ? "#ffffff" : "#1F2937",
+                theme.palette.mode === "light" ? "#ffffff" : "#1d1b20",
               border: (theme) =>
                 `1px solid ${
                   theme.palette.mode === "light" ? "#E5E7EB" : "#374151"
                 }`,
               "& .MuiCard-root": {
                 backgroundColor: (theme) =>
-                  theme.palette.mode === "light" ? "#ffffff" : "#1F2937",
+                  theme.palette.mode === "light" ? "#ffffff" : "#1d1b20",
               },
             }}
           >
@@ -347,8 +354,8 @@ const Settings: React.FC = () => {
                       "& .MuiOutlinedInput-root": {
                         backgroundColor: (theme) =>
                           theme.palette.mode === "light"
-                            ? "#ffffff"
-                            : "#374151",
+                            ? "#f0f0f0"
+                            : "#464444ff",
                         color: (theme) =>
                           theme.palette.mode === "light"
                             ? "#111827"
@@ -384,8 +391,8 @@ const Settings: React.FC = () => {
                       "& .MuiOutlinedInput-root": {
                         backgroundColor: (theme) =>
                           theme.palette.mode === "light"
-                            ? "#ffffff"
-                            : "#374151",
+                            ? "#f0f0f0"
+                            : "#464444ff",
                         color: (theme) =>
                           theme.palette.mode === "light"
                             ? "#111827"
@@ -479,14 +486,14 @@ const Settings: React.FC = () => {
             sx={{
               height: "100%",
               backgroundColor: (theme) =>
-                theme.palette.mode === "light" ? "#ffffff" : "#1F2937",
+                theme.palette.mode === "light" ? "#ffffff" : "#1d1b20",
               border: (theme) =>
                 `1px solid ${
                   theme.palette.mode === "light" ? "#E5E7EB" : "#374151"
                 }`,
               "& .MuiCard-root": {
                 backgroundColor: (theme) =>
-                  theme.palette.mode === "light" ? "#ffffff" : "#1F2937",
+                  theme.palette.mode === "light" ? "#ffffff" : "#1d1b20",
               },
             }}
           >
@@ -529,8 +536,8 @@ const Settings: React.FC = () => {
                       "& .MuiOutlinedInput-root": {
                         backgroundColor: (theme) =>
                           theme.palette.mode === "light"
-                            ? "#ffffff"
-                            : "#374151",
+                            ? "#f0f0f0"
+                            : "#464444ff",
                         color: (theme) =>
                           theme.palette.mode === "light"
                             ? "#111827"
@@ -566,8 +573,8 @@ const Settings: React.FC = () => {
                       "& .MuiOutlinedInput-root": {
                         backgroundColor: (theme) =>
                           theme.palette.mode === "light"
-                            ? "#ffffff"
-                            : "#374151",
+                            ? "#f0f0f0"
+                            : "#464444ff",
                         color: (theme) =>
                           theme.palette.mode === "light"
                             ? "#111827"
@@ -603,8 +610,8 @@ const Settings: React.FC = () => {
                       "& .MuiOutlinedInput-root": {
                         backgroundColor: (theme) =>
                           theme.palette.mode === "light"
-                            ? "#ffffff"
-                            : "#374151",
+                            ? "#f0f0f0"
+                            : "#464444ff",
                         color: (theme) =>
                           theme.palette.mode === "light"
                             ? "#111827"
@@ -667,43 +674,48 @@ const Settings: React.FC = () => {
                   </Box>
                 </Box>
               ) : (
-                <Button
-                  variant="outlined"
-                  startIcon={<LockIcon />}
-                  onClick={() => setIsChangingPassword(true)}
-                  sx={{
-                    width: "100%",
-                    mb: 2,
-                    borderColor: (theme) =>
-                      theme.palette.mode === "light" ? "#D1D5DB" : "#4B5563",
-                    color: (theme) =>
-                      theme.palette.mode === "light" ? "#374151" : "#F9FAFB",
-                    "&:hover": {
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                  <Button
+                    variant="outlined"
+                    startIcon={<LockIcon />}
+                    onClick={() => setIsChangingPassword(true)}
+                    sx={{
+                      width: "100%",
+                      mb: 2,
                       borderColor: (theme) =>
-                        theme.palette.mode === "light" ? "#9CA3AF" : "#6B7280",
-                      backgroundColor: (theme) =>
-                        theme.palette.mode === "light" ? "#F9FAFB" : "#374151",
-                    },
-                  }}
-                >
-                  Change Password
-                </Button>
+                        theme.palette.mode === "light" ? "#D1D5DB" : "#4B5563",
+                      color: (theme) =>
+                        theme.palette.mode === "light" ? "#374151" : "#F9FAFB",
+                      "&:hover": {
+                        borderColor: (theme) =>
+                          theme.palette.mode === "light"
+                            ? "#9CA3AF"
+                            : "#6B7280",
+                        backgroundColor: (theme) =>
+                          theme.palette.mode === "light"
+                            ? "#F9FAFB"
+                            : "#374151",
+                      },
+                    }}
+                  >
+                    Change Password
+                  </Button>
+                  <Button
+                    variant="contained"
+                    onClick={handleLogout}
+                    sx={{
+                      width: "100%",
+                      bgcolor: "#983744",
+                      color: "white",
+                      "&:hover": {
+                        bgcolor: "#7A2F3A",
+                      },
+                    }}
+                  >
+                    Sign Out
+                  </Button>
+                </Box>
               )}
-
-              <Button
-                variant="contained"
-                onClick={handleLogout}
-                sx={{
-                  width: "100%",
-                  bgcolor: "#983744",
-                  color: "white",
-                  "&:hover": {
-                    bgcolor: "#7A2F3A",
-                  },
-                }}
-              >
-                Sign Out
-              </Button>
             </CardContent>
           </Card>
         </Box>
@@ -714,14 +726,14 @@ const Settings: React.FC = () => {
         <Card
           sx={{
             backgroundColor: (theme) =>
-              theme.palette.mode === "light" ? "#ffffff" : "#1F2937",
+              theme.palette.mode === "light" ? "#ffffff" : "#1d1b20",
             border: (theme) =>
               `1px solid ${
                 theme.palette.mode === "light" ? "#E5E7EB" : "#374151"
               }`,
             "& .MuiCard-root": {
               backgroundColor: (theme) =>
-                theme.palette.mode === "light" ? "#ffffff" : "#1F2937",
+                theme.palette.mode === "light" ? "#ffffff" : "#1d1b20",
             },
           }}
         >
@@ -878,34 +890,108 @@ const Settings: React.FC = () => {
 
       <Box sx={{ mt: 3 }}>
         {/* --- Section 1 : Envoyer via page email --- */}
-        <Card sx={{ mb: 3, p: 2 }}>
-          <Typography variant="h6" sx={{ mb: 2 }}>
-            Send Email Directly
-          </Typography>
-          <Typography variant="body2" sx={{ mb: 2 }}>
-            Click below to send an email via your email provider.
-          </Typography>
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={() => window.open("mailto:support@example.com", "_blank")}
-          >
-            Open Email
-          </Button>
+        {/* <Card sx={{ mb: 3, p: 2 }}> */}
+        <Card
+          sx={{
+            height: "100%",
+            backgroundColor: (theme) =>
+              theme.palette.mode === "light" ? "#ffffff" : "#1d1b20",
+            border: (theme) =>
+              `1px solid ${
+                theme.palette.mode === "light" ? "#E5E7EB" : "#374151"
+              }`,
+            "& .MuiCard-root": {
+              backgroundColor: (theme) =>
+                theme.palette.mode === "light" ? "#ffffff" : "#1d1b20",
+            },
+          }}
+        >
+          <CardContent sx={{ p: 3 }}>
+            <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
+              <ForwardToInboxIcon
+                sx={{
+                  color: (theme) =>
+                    theme.palette.mode === "light" ? "#983744" : "#F9FAFB",
+                  mr: 1,
+                }}
+              />
+              <Typography
+                variant="h6"
+                sx={{
+                  color: (theme) =>
+                    theme.palette.mode === "light" ? "#111827" : "#F9FAFB",
+                  fontWeight: 600,
+                }}
+              >
+                Send Email Directly
+              </Typography>
+            </Box>
+            <Typography variant="body2" sx={{ mb: 2 }}>
+              Click below to send an email via your email provider.
+            </Typography>
+            <Button
+              variant="contained"
+              onClick={() =>
+                window.open("mailto:support@example.com", "_blank")
+              }
+              sx={{
+                width: "20%",
+                bgcolor: "#983744",
+                color: "white",
+                "&:hover": {
+                  bgcolor: "#7A2F3A",
+                },
+              }}
+            >
+              Open Email
+            </Button>
+          </CardContent>
         </Card>
-
+      </Box>
+      <Box sx={{ mt: 3 }}>
         {/* --- Section 2 : Formulaire interne --- */}
-        <Card sx={{ p: 2 }}>
-          <Typography variant="h6" sx={{ mb: 2 }}>
-            Contact Us (Internal Form)
-          </Typography>
-          <Typography variant="body2" sx={{ mb: 2 }}>
-            This feature is coming soon. You will be able to send messages
-            directly to our system without using your email client.
-          </Typography>
+        <Card
+          sx={{
+            height: "100%",
+            backgroundColor: (theme) =>
+              theme.palette.mode === "light" ? "#ffffff" : "#1d1b20",
+            border: (theme) =>
+              `1px solid ${
+                theme.palette.mode === "light" ? "#E5E7EB" : "#374151"
+              }`,
+            "& .MuiCard-root": {
+              backgroundColor: (theme) =>
+                theme.palette.mode === "light" ? "#ffffff" : "#1d1b20",
+            },
+          }}
+        >
+          <CardContent sx={{ p: 3 }}>
+            <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
+              <SupportAgentIcon
+                sx={{
+                  color: (theme) =>
+                    theme.palette.mode === "light" ? "#983744" : "#F9FAFB",
+                  mr: 1,
+                }}
+              />
+              <Typography
+                variant="h6"
+                sx={{
+                  color: (theme) =>
+                    theme.palette.mode === "light" ? "#111827" : "#F9FAFB",
+                  fontWeight: 600,
+                }}
+              >
+                Contact Us (Internal Form)
+              </Typography>
+            </Box>
+            <Typography variant="body2" sx={{ mb: 2 }}>
+              This feature is coming soon. You will be able to send messages
+              directly to our system without using your email client.
+            </Typography>
 
-          {/*Open to the future if we get email backend working*/}
-          {/* <TextField
+            {/*Open to the future if we get email backend working*/}
+            {/* <TextField
             fullWidth
             label="Your Name"
             value={contact.name}
@@ -934,7 +1020,7 @@ const Settings: React.FC = () => {
             }
             sx={{ mb: 2 }}
           /> */}
-          {/* <Button
+            {/* <Button
             variant="contained"
             startIcon={<SendIcon />}
             onClick={handleSendMessage}
@@ -946,6 +1032,7 @@ const Settings: React.FC = () => {
           >
             Send Message
           </Button> */}
+          </CardContent>
         </Card>
       </Box>
 
