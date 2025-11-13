@@ -1,8 +1,11 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from .api import auth, calculator, underlying
+from .api import auth, calculator, underlying, contact
 from .database.database import Base, engine
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Crée ton app une seule fois
 app = FastAPI(
