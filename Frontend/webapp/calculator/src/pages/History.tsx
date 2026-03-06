@@ -12,6 +12,7 @@ import {
   Chip,
   CircularProgress,
   Alert,
+  Pagination,
   useTheme
 } from '@mui/material';
 import { getAllSimulationHistory, SimulationHistory } from '../services/api';
@@ -21,6 +22,8 @@ const History: React.FC = () => {
   const [historyData, setHistoryData] = useState<SimulationHistory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const rowsPerPage = 20;
 
   const fetchHistoryData = async () => {
     try {
@@ -31,7 +34,13 @@ const History: React.FC = () => {
       if (data.length > 0) {
         console.log('First record structure:', data[0]); // Debug first record
       }
-      setHistoryData(data);
+      const sortedData = [...data].sort((a, b) => {
+        const dateA = a.created_at ? new Date(a.created_at).getTime() : 0;
+        const dateB = b.created_at ? new Date(b.created_at).getTime() : 0;
+        return dateB - dateA;
+      });
+      setHistoryData(sortedData);
+      setCurrentPage(1);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch history data');
     } finally {
@@ -53,6 +62,12 @@ const History: React.FC = () => {
       minute: '2-digit',
     });
   };
+
+  const totalPages = Math.ceil(historyData.length / rowsPerPage);
+  const paginatedHistory = historyData.slice(
+    (currentPage - 1) * rowsPerPage,
+    (currentPage - 1) * rowsPerPage + rowsPerPage
+  );
 
   return (
     <Box>
@@ -128,7 +143,7 @@ const History: React.FC = () => {
                   </TableCell>
                 </TableRow>
               ) : (
-                historyData.map((row) => (
+                paginatedHistory.map((row) => (
                   <TableRow key={row.id} sx={{ 
                     '&:hover': { 
                       bgcolor: (theme) => theme.palette.mode === 'light' ? '#F3F4F6' : '#333' 
@@ -216,6 +231,19 @@ const History: React.FC = () => {
             </TableBody>
           </Table>
         </TableContainer>
+        {totalPages > 1 && (
+          <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center' }}>
+            <Pagination
+              count={totalPages}
+              page={currentPage}
+              onChange={(_, value) => setCurrentPage(value)}
+              color="primary"
+              shape="rounded"
+              siblingCount={1}
+              boundaryCount={1}
+            />
+          </Box>
+        )}
       </Box>
   );
 };

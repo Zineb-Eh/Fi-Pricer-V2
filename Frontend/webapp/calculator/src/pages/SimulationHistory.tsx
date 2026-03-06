@@ -112,7 +112,7 @@ const SimulationHistory: React.FC = () => {
         <Paper elevation={3} sx={{ p: 4, backgroundColor: (theme) => theme.palette.background.paper }}>
           <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, justifyContent: 'space-between' }}>
             <Typography variant="h6" sx={{ color: (theme) => theme.palette.text.primary }}>All Simulations</Typography>
-            <Button variant="outlined" onClick={() => navigate('/calculator')}>Back</Button>
+            <Button variant="outlined" onClick={() => navigate('/home')}>Back</Button>
           </Box>
           {loading && <Typography sx={{ color: (theme) => theme.palette.text.primary }}>Loading...</Typography>}
           {error && <Typography color="error">{error}</Typography>}

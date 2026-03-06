@@ -22,13 +22,13 @@ const AuthTextField = React.forwardRef<HTMLInputElement, AuthTextFieldProps>((pr
       };
     }
     return {
-      inputBg: '#2a2f34',
-      labelColor: '#FFFFFF',
+      inputBg: 'rgba(30, 30, 30, 0.8)',
+      labelColor: 'rgba(255, 255, 255, 0.7)',
       textColor: '#FFFFFF',
-      placeholderColor: '#C9D3DA',
-      borderColor: 'rgba(247, 249, 251, 0.35)',
-      borderHoverColor: 'rgba(247, 249, 251, 0.5)',
-      borderFocusColor: 'rgba(247, 249, 251, 0.8)',
+      placeholderColor: 'rgba(255, 255, 255, 0.5)',
+      borderColor: 'rgba(186, 21, 55, 0.3)',
+      borderHoverColor: 'rgba(186, 21, 55, 0.5)',
+      borderFocusColor: 'rgba(186, 21, 55, 0.8)',
     };
   };
 

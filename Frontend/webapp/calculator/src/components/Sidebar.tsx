@@ -16,6 +16,7 @@ import {
   History as HistoryIcon,
   Settings as SettingsIcon,
   Logout as LogoutIcon,
+  School as SchoolIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 
@@ -45,7 +46,9 @@ const Sidebar: React.FC<SidebarProps> = ({ selectedTab = 'home', onTabChange, on
     } else if (key === 'calculator') {
       navigate('/single-calculator');
     } else if (key === 'home') {
-      navigate('/calculator');
+      navigate('/home');
+    } else if (key === 'learning') {
+      navigate('/learning');
     } else if (key === 'settings') {
       navigate('/settings');
     } else if (onTabChange) {
@@ -57,40 +60,25 @@ const Sidebar: React.FC<SidebarProps> = ({ selectedTab = 'home', onTabChange, on
   const drawer = (
     <Box sx={{ height: '100%', bgcolor: 'background.paper', color: 'text.primary' }}>
       {/* Logo */}
-      <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5 }}>
-            <Box
-              sx={{
-                width: 20,
-                height: 20,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Box
-                sx={{
-                  width: 0,
-                  height: 0,
-                  borderLeft: '3px solid transparent',
-                  borderRight: '3px solid transparent',
-                  borderBottom: '6px solid',
-                  borderBottomColor: 'primary.main',
-                  mt: 0.2,
-                }}
-              />
-            </Box>
-            <Typography variant="body2" sx={{ fontWeight: 'bold', color: 'primary.main', fontSize: '0.7rem' }}>
-              Logo Fi-Pricer
-            </Typography>
-        </Box>
+      <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+        <Box
+          component="img"
+          src="/logo_fi_pricer.png"
+          alt="Fi-Pricer Logo"
+          sx={{
+            maxWidth: '100%',
+            height: 'auto',
+            maxHeight: '60px',
+            objectFit: 'contain',
+          }}
+        />
       </Box>
 
       {/* Navigation */}
       <List sx={{ pt: 2 }}>
         {[
           { text: 'Home', icon: <HomeIcon sx={{ fontSize: '1.2rem' }} />, key: 'home' },
+          { text: 'Learning', icon: <SchoolIcon sx={{ fontSize: '1.2rem' }} />, key: 'learning' },
           { text: 'Calculator', icon: <CalculateIcon sx={{ fontSize: '1.2rem' }} />, key: 'calculator' },
           { text: 'History', icon: <HistoryIcon sx={{ fontSize: '1.2rem' }} />, key: 'history' },
         ].map((item) => (

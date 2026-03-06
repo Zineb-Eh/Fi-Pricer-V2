@@ -67,7 +67,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
         password: formData.password 
       });
       onLogin();
-      navigate('/calculator');
+      navigate('/home');
     } catch (err) {
       console.error('Login failed', err);
     } finally {

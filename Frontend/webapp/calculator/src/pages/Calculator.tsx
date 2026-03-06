@@ -15,12 +15,11 @@ import {
   Chip,
   CircularProgress,
   Alert,
+  Pagination,
   useTheme,
 } from '@mui/material';
 import {
-  School as SchoolIcon,
   TrendingUp as TrendingUpIcon,
-  OpenInNew as OpenInNewIcon,
   ShowChart as ShowChartIcon,
 } from '@mui/icons-material';
 import { useTheme as useCustomTheme } from '../contexts/ThemeContext';
@@ -49,6 +48,7 @@ ChartJS.register(
   Title
 );
 
+
 const Calculator: React.FC = () => {
   const theme = useTheme();
   const customTheme = useCustomTheme();
@@ -57,6 +57,8 @@ const Calculator: React.FC = () => {
   const [allHistoryData, setAllHistoryData] = useState<SimulationHistory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const rowsPerPage = 20;
 
   const fetchHistoryData = async () => {
     try {
@@ -64,16 +66,16 @@ const Calculator: React.FC = () => {
       setError(null);
       const data = await getAllSimulationHistory();
       // Stocker toutes les données pour le classement
-      setAllHistoryData(data);
-      // Sort by date descending and take first 10 pour l'affichage du tableau
-      const sortedData = data
+      const sortedData = [...data]
         .sort((a, b) => {
           const dateA = a.created_at ? new Date(a.created_at).getTime() : 0;
           const dateB = b.created_at ? new Date(b.created_at).getTime() : 0;
           return dateB - dateA; // Most recent first
-        })
-        .slice(0, 10);
+        });
+      setAllHistoryData(sortedData);
+      // Garder le jeu complet pour le tableau paginé
       setHistoryData(sortedData);
+      setCurrentPage(1);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch history data');
     } finally {
@@ -167,407 +169,117 @@ const Calculator: React.FC = () => {
   const modelStats = getModelStats();
   const optionStats = getOptionStats();
 
-  // Liste des formations Udemy
-  const udemyCourses = [
-    {
-      title: 'Financial Markets: What Beginners Need to Know',
-      url: 'https://devoteamlearning.udemy.com/course/financial-markets-what-beginners-need-to-know/',
-      category: 'Basics',
-    },
-    {
-      title: 'Capital Markets',
-      url: 'https://devoteamlearning.udemy.com/course/capitalmarkets/',
-      category: 'Markets',
-    },
-    {
-      title: 'The Complete Investment Banking Course 2016',
-      url: 'https://devoteamlearning.udemy.com/course/the-complete-investment-banking-course-2016/',
-      category: 'Banking',
-    },
-    {
-      title: 'The Securities Trade Lifecycle',
-      url: 'https://devoteamlearning.udemy.com/course/the-securities-trade-lifecycle/',
-      category: 'Trading',
-    },
-    {
-      title: 'Introduction to Corporate Finance',
-      url: 'https://devoteamlearning.udemy.com/course/introduction-to-corporate-finance/#instructor-1',
-      category: 'Finance',
-    },
-    {
-      title: 'Capital Market Immersion',
-      url: 'https://devoteamlearning.udemy.com/course/capital-market-immersion/',
-      category: 'Advanced',
-    },
-    {
-      title: 'Fixed Income Securities',
-      url: 'https://devoteamlearning.udemy.com/course/fixed-income-securities/',
-      category: 'Fixed Income',
-    },
-    {
-      title: 'Interest Rate Swaps',
-      url: 'http://devoteamlearning.udemy.com/course/interest-rate-swaps/',
-      category: 'Derivatives',
-    },
-  ];
+  const totalPages = Math.ceil(historyData.length / rowsPerPage);
+  const startIndex = (currentPage - 1) * rowsPerPage;
+  const paginatedHistory = historyData.slice(startIndex, startIndex + rowsPerPage);
 
   return (
-    <Box sx={{ width: '100%', ml: 0, p: 0.5 }}>
-      {/* Hero Section */}
+    <Box sx={{ width: '100%', ml: 0, p: 0.5, bgcolor: customTheme.theme === 'dark' ? '#0f0f0f' : '#ffffff', minHeight: '100vh' }}>
+      {/* Hero Section - Two Columns Layout with pink frame */}
       <Box 
         sx={{ 
-          mb: { xs: 4, md: 6 },
-          position: 'relative',
+          mb: { xs: 3, md: 4 },
+          display: 'flex',
+          flexDirection: { xs: 'column', md: 'row' },
+          gap: { xs: 2, md: 3 },
+          alignItems: { xs: 'flex-start', md: 'flex-start' },
+          p: 3,
+          bgcolor: customTheme.theme === 'light' ? '#FFE4E6' : 'rgba(30, 30, 30, 0.8)',
+          borderRadius: '16px',
+          border: customTheme.theme === 'light' 
+            ? '2px solid rgba(186, 21, 55, 0.3)' 
+            : '2px solid rgba(186, 21, 55, 0.3)',
         }}
       >
-        {/* Bannière attractive avec fond stylisé */}
-        <Box 
-          sx={{ 
-            position: 'relative',
-            p: { xs: 3, md: 4 },
-            borderRadius: '16px',
-            background: customTheme.theme === 'dark'
-              ? 'linear-gradient(135deg, rgba(26, 26, 26, 0.8) 0%, rgba(30, 30, 30, 0.6) 100%)'
-              : 'linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(250, 250, 250, 0.9) 100%)',
-            border: `1px solid ${customTheme.theme === 'dark' ? 'rgba(186, 21, 55, 0.2)' : 'rgba(186, 21, 55, 0.15)'}`,
-            boxShadow: customTheme.theme === 'dark'
-              ? '0 4px 20px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(186, 21, 55, 0.1)'
-              : '0 4px 20px rgba(186, 21, 55, 0.08), 0 0 0 1px rgba(186, 21, 55, 0.05)',
-            overflow: 'hidden',
-            '&::before': {
-              content: '""',
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              height: '3px',
-              background: 'linear-gradient(90deg, var(--md-sys-color-primary) 0%, rgba(186, 21, 55, 0.5) 50%, var(--md-sys-color-primary) 100%)',
-            },
-          }}
-        >
-          {/* Badge Bienvenue */}
-          <Box
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              mb: 2,
-              px: 2,
-              py: 0.5,
-              borderRadius: '20px',
-              background: customTheme.theme === 'dark'
-                ? 'rgba(186, 21, 55, 0.2)'
-                : 'rgba(186, 21, 55, 0.1)',
-              border: `1px solid ${customTheme.theme === 'dark' ? 'rgba(186, 21, 55, 0.4)' : 'rgba(186, 21, 55, 0.25)'}`,
-            }}
-          >
-            <Typography
-              sx={{
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                color: 'var(--md-sys-color-primary)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.1em',
-              }}
-            >
-              Bienvenue
-            </Typography>
-          </Box>
-
-          {/* Titre épuré */}
+        {/* Left Column - Text Content */}
+        <Box sx={{ flex: 1, maxWidth: { md: '50%' }, width: '100%' }}>
           <Typography 
             variant="h2" 
             sx={{ 
-              mb: 1,
+              mt: 4,
+              mb: 1.5,
               fontWeight: 700,
-              fontSize: { xs: '2rem', md: '2.5rem' },
+              fontSize: { xs: '1.75rem', md: '2.25rem' },
               color: customTheme.theme === 'dark' ? '#ffffff' : '#1d1b20',
               lineHeight: 1.2,
-              letterSpacing: '-0.02em',
+              width: '100%',
+              textAlign: 'left',
             }}
           >
-            Fi-Pricer
+            Welcome to Fi-Pricer !
         </Typography>
 
-          {/* Sous-titre */}
           <Typography 
-            variant="h5" 
+            variant="h6" 
             sx={{ 
-              mb: 1.5,
-              fontWeight: 600,
-              fontSize: { xs: '1.25rem', md: '1.5rem' },
-              color: customTheme.theme === 'dark' ? 'rgba(255, 255, 255, 0.9)' : '#1d1b20',
-              lineHeight: 1.4,
-              letterSpacing: '-0.01em',
-            }}
-          >
-            Maîtrisez la Finance de Marché
-        </Typography>
-  
-          {/* Description */}
-          <Typography 
-            variant="body1" 
-            sx={{ 
-              mb: 0,
-              maxWidth: 650,
-              fontSize: { xs: '0.938rem', md: '1.063rem' },
-              lineHeight: 1.6,
-              color: customTheme.theme === 'dark' ? 'rgba(255, 255, 255, 0.75)' : 'rgba(29, 27, 32, 0.7)',
+              mb: 2,
               fontWeight: 400,
+              fontSize: { xs: '0.938rem', md: '1rem' },
+              color: customTheme.theme === 'dark' ? 'rgba(255, 255, 255, 0.8)' : '#1d1b20',
+              lineHeight: 1.6,
+              width: '100%',
+              textAlign: 'left',
             }}
           >
-            Renforcez vos connaissances en finance de marché grâce à nos ressources d'apprentissage sélectionnées.
+            Vous souhaitez renforcer vos connaissances en finance de marché et le trading des options ?
               </Typography>
-        </Box>
-      </Box>
 
-      {/* Section Navigation Cards */}
-      <Box sx={{ mb: 4, display: 'flex', justifyContent: 'center' }}>
-        <Box sx={{ 
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' },
-          gap: 2,
-          maxWidth: 550,
-          width: '100%',
-        }}>
-          {/* Card Ressources d'Apprentissage */}
-          <Card
-            elevation={0}
-            sx={{
-              aspectRatio: '1',
-              background: customTheme.theme === 'dark'
-                ? 'rgba(26, 26, 26, 0.6)'
-                : '#ffffff',
-              border: `2px solid ${customTheme.theme === 'dark' ? 'rgba(186, 21, 55, 0.3)' : 'rgba(186, 21, 55, 0.2)'}`,
-              borderRadius: '16px',
-              transition: 'all 0.3s ease',
-              cursor: 'pointer',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              textAlign: 'center',
+          <Button
+            variant="contained"
+            onClick={() => {
+              navigate('/learning');
+            }}
+                sx={{ 
+              bgcolor: '#983744',
+              color: 'white',
+              px: 4,
+              py: 1.5,
+              borderRadius: '8px',
+                  fontSize: '1rem',
+                fontWeight: 600,
+              textTransform: 'none',
               '&:hover': {
-                transform: 'translateY(-4px)',
-                border: `2px solid ${customTheme.theme === 'dark' ? 'rgba(186, 21, 55, 0.5)' : 'rgba(186, 21, 55, 0.4)'}`,
-                boxShadow: customTheme.theme === 'dark'
-                  ? '0 8px 24px rgba(186, 21, 55, 0.2)'
-                  : '0 8px 24px rgba(186, 21, 55, 0.15)',
+                bgcolor: '#7A2F3A',
               },
             }}
-            onClick={() => {
-              const element = document.getElementById('learning-section');
-              element?.scrollIntoView({ behavior: 'smooth' });
-            }}
           >
-            <CardContent sx={{ p: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-              <SchoolIcon sx={{ color: 'var(--md-sys-color-primary)', fontSize: '2.5rem', mb: 1.5 }} />
-              <Typography 
-                variant="h6" 
-                sx={{ 
-                  fontWeight: 600,
-                  fontSize: '1rem',
-                  color: customTheme.theme === 'dark' ? '#ffffff' : '#1d1b20',
-                  mb: 0.75,
-                }}
-              >
-                Ressources d'Apprentissage
-              </Typography>
-              <Typography 
-                variant="body2" 
-                sx={{ 
-                  fontSize: '0.813rem',
-                  color: customTheme.theme === 'dark' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(29, 27, 32, 0.65)',
-                }}
-              >
-                Découvrez nos formations Udemy
-              </Typography>
-            </CardContent>
-          </Card>
-
-          {/* Card Indicateurs */}
-          <Card
-            elevation={0}
-            sx={{
-              aspectRatio: '1',
-              background: customTheme.theme === 'dark'
-                ? 'rgba(26, 26, 26, 0.6)'
-                : '#ffffff',
-              border: `2px solid ${customTheme.theme === 'dark' ? 'rgba(186, 21, 55, 0.3)' : 'rgba(186, 21, 55, 0.2)'}`,
-              borderRadius: '16px',
-              transition: 'all 0.3s ease',
-              cursor: 'pointer',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              textAlign: 'center',
-              '&:hover': {
-                transform: 'translateY(-4px)',
-                border: `2px solid ${customTheme.theme === 'dark' ? 'rgba(186, 21, 55, 0.5)' : 'rgba(186, 21, 55, 0.4)'}`,
-                boxShadow: customTheme.theme === 'dark'
-                  ? '0 8px 24px rgba(186, 21, 55, 0.2)'
-                  : '0 8px 24px rgba(186, 21, 55, 0.15)',
-              },
-            }}
-            onClick={() => {
-              const element = document.getElementById('indicators-section');
-              element?.scrollIntoView({ behavior: 'smooth' });
-            }}
-          >
-            <CardContent sx={{ p: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-              <ShowChartIcon sx={{ color: 'var(--md-sys-color-primary)', fontSize: '2.5rem', mb: 1.5 }} />
-              <Typography 
-                variant="h6" 
-                sx={{ 
-                  fontWeight: 600,
-                  fontSize: '1rem',
-                  color: customTheme.theme === 'dark' ? '#ffffff' : '#1d1b20',
-                  mb: 0.75,
-                }}
-              >
-                Indicateurs les plus calculés
-              </Typography>
-              <Typography 
-                variant="body2" 
-                sx={{ 
-                  fontSize: '0.813rem',
-                  color: customTheme.theme === 'dark' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(29, 27, 32, 0.65)',
-                }}
-              >
-                Et les nouvelles du marché, triables par ISIN ou sous-jacent
-              </Typography>
-            </CardContent>
-          </Card>
-        </Box>
-      </Box>
-
-      {/* Section Apprentissage */}
-      <Box id="learning-section">
-        <Box sx={{ textAlign: 'center', mb: 4 }}>
-          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
-            <SchoolIcon 
-              sx={{ 
-                fontSize: '3rem',
-                color: 'var(--md-sys-color-primary)',
-              }} 
-            />
+            Découvrez nos ressources d'apprentissage
+          </Button>
           </Box>
-          <Typography 
-            variant="h5" 
-            sx={{ 
-              fontWeight: 600,
-              fontSize: { xs: '1.25rem', md: '1.5rem' },
-              color: customTheme.theme === 'dark' ? '#ffffff' : '#1d1b20',
-              mb: 1,
-              letterSpacing: '-0.01em',
-            }}
-          >
-            Ressources d'Apprentissage
-          </Typography>
-          <Typography 
-            variant="body2" 
-            sx={{ 
-              maxWidth: 550,
-              margin: '0 auto',
-              fontSize: { xs: '0.875rem', md: '0.938rem' },
-              color: customTheme.theme === 'dark' ? 'rgba(255, 255, 255, 0.65)' : 'rgba(29, 27, 32, 0.6)',
-            }}
-          >
-            Découvrez nos formations Udemy pour approfondir vos connaissances
-          </Typography>
-        </Box>
 
-        <Box sx={{ 
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' },
-          gap: 1.5,
-        }}>
-          {udemyCourses.map((course, index) => (
-            <Card
-              key={index}
-              elevation={0}
-              sx={{
-                height: '100%',
-                background: customTheme.theme === 'dark'
-                  ? 'rgba(26, 26, 26, 0.6)'
-                  : '#ffffff',
-                border: `1px solid ${customTheme.theme === 'dark' ? 'rgba(186, 21, 55, 0.2)' : 'rgba(186, 21, 55, 0.15)'}`,
-                borderRadius: '12px',
-                transition: 'all 0.2s ease',
-                '&:hover': {
-                  border: `1px solid ${customTheme.theme === 'dark' ? 'rgba(186, 21, 55, 0.4)' : 'rgba(186, 21, 55, 0.3)'}`,
-                },
-              }}
-            >
-              <CardContent sx={{ p: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
-                <Box sx={{ mb: 1.5 }}>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontWeight: 500,
-                      color: 'var(--md-sys-color-primary)',
-                      fontSize: '0.75rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: 0.5,
-                    }}
-                  >
-                    {course.category}
-                  </Typography>
+        {/* Right Column - Image */}
+        <Box 
+            sx={{
+            flex: 1, 
+            maxWidth: { md: '50%' },
+            position: 'relative',
+            display: { xs: 'none', md: 'flex' },
+              justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <Box
+            component="img"
+            src="/image_accueil.png"
+            alt="Fi-Pricer Home"
+                sx={{ 
+              width: '100%',
+              maxWidth: '500px',
+              height: 'auto',
+              borderRadius: '8px',
+              display: 'block',
+            }}
+          />
         </Box>
-  
-                <Typography
-                  variant="h6"
-                  sx={{
-                    fontWeight: 500,
-                    mb: 2.5,
-                    fontSize: '1rem',
-                    lineHeight: 1.5,
-                    flexGrow: 1,
-                    color: customTheme.theme === 'dark' ? '#ffffff' : '#1d1b20',
-                  }}
-                >
-                  {course.title}
-            </Typography>
-
-                <Button
-                  fullWidth
-                  variant="outlined"
-                  endIcon={<OpenInNewIcon sx={{ fontSize: '1rem' }} />}
-                  href={course.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  sx={{
-                    mt: 'auto',
-                    borderColor: 'var(--md-sys-color-primary)',
-                    color: 'var(--md-sys-color-primary)',
-                    fontWeight: 500,
-                    textTransform: 'none',
-                    borderRadius: '8px',
-                    py: 0.875,
-                    fontSize: '0.875rem',
-                    '&:hover': {
-                      borderColor: 'var(--md-sys-color-primary)',
-                      backgroundColor: customTheme.theme === 'dark'
-                        ? 'rgba(186, 21, 55, 0.1)'
-                        : 'rgba(186, 21, 55, 0.05)',
-                    },
-                  }}
-                >
-                  Accéder au cours
-                </Button>
-              </CardContent>
-            </Card>
-              ))}
-            </Box>
       </Box>
 
       {/* Section Indicateurs et Nouvelles du Marché */}
-      <Box id="indicators-section" sx={{ mt: 6 }}>
-        <Box sx={{ textAlign: 'center', mb: 4 }}>
-          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+      <Box id="indicators-section" sx={{ mt: 4 }}>
+        <Box sx={{ textAlign: 'center', mb: 3 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1.5 }}>
             <ShowChartIcon 
               sx={{ 
-                fontSize: '3rem',
+                fontSize: '2.5rem',
                 color: 'var(--md-sys-color-primary)',
               }} 
             />
@@ -576,9 +288,9 @@ const Calculator: React.FC = () => {
             variant="h5" 
             sx={{ 
               fontWeight: 600,
-              fontSize: { xs: '1.25rem', md: '1.5rem' },
+              fontSize: { xs: '1.125rem', md: '1.375rem' },
               color: customTheme.theme === 'dark' ? '#ffffff' : '#1d1b20',
-              mb: 1,
+              mb: 0.75,
               letterSpacing: '-0.01em',
             }}
           >
@@ -609,7 +321,7 @@ const Calculator: React.FC = () => {
             elevation={0}
             sx={{
               background: customTheme.theme === 'dark'
-                ? 'rgba(26, 26, 26, 0.6)'
+                ? 'rgba(30, 30, 30, 0.8)'
                 : '#ffffff',
               border: `1px solid ${customTheme.theme === 'dark' ? 'rgba(186, 21, 55, 0.25)' : 'rgba(186, 21, 55, 0.15)'}`,
               borderRadius: '12px',
@@ -718,7 +430,7 @@ const Calculator: React.FC = () => {
             elevation={0}
             sx={{
               background: customTheme.theme === 'dark'
-                ? 'rgba(26, 26, 26, 0.6)'
+                ? 'rgba(30, 30, 30, 0.8)'
                 : '#ffffff',
               border: `1px solid ${customTheme.theme === 'dark' ? 'rgba(186, 21, 55, 0.25)' : 'rgba(186, 21, 55, 0.15)'}`,
               borderRadius: '12px',
@@ -821,7 +533,7 @@ const Calculator: React.FC = () => {
             elevation={0}
             sx={{
               background: customTheme.theme === 'dark'
-                ? 'rgba(26, 26, 26, 0.6)'
+                ? 'rgba(30, 30, 30, 0.8)'
                 : '#ffffff',
               border: `1px solid ${customTheme.theme === 'dark' ? 'rgba(186, 21, 55, 0.25)' : 'rgba(186, 21, 55, 0.15)'}`,
               borderRadius: '12px',
@@ -915,11 +627,11 @@ const Calculator: React.FC = () => {
         </Card>
         </Box>
 
-        {/* Table des 10 dernières quotes - Copie exacte de History.tsx */}
+          {/* Table history paginée */}
         <TableContainer
           component={Paper}
           sx={{
-            bgcolor: (theme) => theme.palette.mode === 'light' ? '#ffffff' : '#1a1a1a',
+            bgcolor: (theme) => theme.palette.mode === 'light' ? '#ffffff' : '#0f0f0f',
             border: (theme) => `1px solid ${theme.palette.mode === 'light' ? '#E5E7EB' : '#333'}`,
             '& .MuiTableCell-root': {
               borderColor: (theme) => theme.palette.mode === 'light' ? '#E5E7EB' : '#333',
@@ -973,7 +685,7 @@ const Calculator: React.FC = () => {
                   </TableCell>
                 </TableRow>
               ) : (
-                historyData.map((row) => (
+                paginatedHistory.map((row) => (
                   <TableRow key={row.id} sx={{ 
                     '&:hover': { 
                       bgcolor: (theme) => theme.palette.mode === 'light' ? '#F3F4F6' : '#333' 
@@ -1057,6 +769,19 @@ const Calculator: React.FC = () => {
             </TableBody>
           </Table>
         </TableContainer>
+        {totalPages > 1 && (
+          <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center' }}>
+            <Pagination
+              count={totalPages}
+              page={currentPage}
+              onChange={(_, value) => setCurrentPage(value)}
+              color="primary"
+              shape="rounded"
+              siblingCount={1}
+              boundaryCount={1}
+            />
+          </Box>
+        )}
       </Box>
     </Box>
   );

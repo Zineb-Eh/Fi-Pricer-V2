@@ -276,7 +276,7 @@ const BatchCalculator: React.FC = () => {
               </>
             )}
             {/* Back button on the right */}
-            <Button variant="outlined" color="secondary" onClick={() => navigate('/calculator')} sx={{ borderRadius: 2, fontWeight: 600 }}>
+            <Button variant="outlined" color="secondary" onClick={() => navigate('/home')} sx={{ borderRadius: 2, fontWeight: 600 }}>
               Back
             </Button>
           </Stack>

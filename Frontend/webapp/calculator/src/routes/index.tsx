@@ -9,6 +9,7 @@ import Register from '../pages/Register';
 import Result from '../pages/Result';
 import ForgotPassword from '../pages/ForgotPassword';
 import Settings from '../pages/Settings';
+import Learning from '../pages/Learning';
 import AppLayout from '../components/AppLayout';
 
 const AppRoutes: React.FC = () => {
@@ -47,14 +48,18 @@ const AppRoutes: React.FC = () => {
     <Routes>
       <Route path="/login" element={
         isAuthenticated 
-          ? <Navigate to="/calculator" replace />
+          ? <Navigate to="/home" replace />
           : <Login onLogin={handleLogin} />
       } />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route
-        path="/calculator"
+        path="/home"
         element={<ProtectedRoute element={<Calculator />} selectedTab="home" />}
+      />
+      <Route
+        path="/learning"
+        element={<ProtectedRoute element={<Learning />} selectedTab="learning" />}
       />
       <Route
         path="/calculator-demo"
@@ -76,7 +81,7 @@ const AppRoutes: React.FC = () => {
         path="/settings"
         element={<ProtectedRoute element={<Settings />} selectedTab="settings" />}
       />
-      <Route path="/" element={<Navigate to="/calculator" replace />} />
+      <Route path="/" element={<Navigate to="/home" replace />} />
     </Routes>
   );
 };

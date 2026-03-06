@@ -51,6 +51,11 @@ const SingleCalculator: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [durationValue, setDurationValue] = useState('');
   const [durationUnit, setDurationUnit] = useState<'days' | 'months' | 'years'>('days');
+  
+  // Real-time calculation states
+  const [realtimePrice, setRealtimePrice] = useState<number | null>(null);
+  const [realtimeLoading, setRealtimeLoading] = useState(false);
+  const [realtimeError, setRealtimeError] = useState<string | null>(null);
 
   // Fetch underlyings on component mount
   useEffect(() => {
@@ -64,11 +69,12 @@ const SingleCalculator: React.FC = () => {
         } catch (apiError) {
           // Fallback to mock data if API fails
           const mockData: Underlying[] = [
-            { id: 1, isin: 'FR0000120271', ticker: 'TTE.PA', name: 'TotalEnergies', current_price: 53.38, currency: 'EUR' },
+            { id: 1, isin: 'FR0000120271', ticker: 'PT.B', name: 'Pétrole Brent', current_price: 53.38, currency: 'EUR' },
             { id: 2, isin: 'NL0000235190', ticker: 'AIR.PA', name: 'Airbus', current_price: 193.86, currency: 'EUR' },
             { id: 3, isin: 'FR0000131104', ticker: 'BNP.PA', name: 'BNP Paribas', current_price: 78.43, currency: 'EUR' },
             { id: 4, isin: 'FR0000120321', ticker: 'OR.PA', name: "L'Oréal", current_price: 366.10, currency: 'EUR' },
             { id: 5, isin: 'FR0000121014', ticker: 'MC.PA', name: 'LVMH', current_price: 506.80, currency: 'EUR' },
+            { id: 6, isin: 'NL00150001Q9', ticker: 'CSTM', name: 'Constellium', current_price: 2100.00, currency: 'EUR' },
           ];
           setUnderlyings(mockData);
         }
@@ -81,6 +87,98 @@ const SingleCalculator: React.FC = () => {
 
     fetchUnderlyings();
   }, []);
+
+  // Real-time calculation when all required fields are filled
+  useEffect(() => {
+    const calculateRealtimePrice = async () => {
+      // Check if all required fields are filled
+      if (!selectedUnderlying) {
+        setRealtimePrice(null);
+        setRealtimeError(null);
+        return;
+      }
+
+      const strikePrice = parseFloat(formData.strike_price);
+      const maturity = parseFloat(formData.maturity);
+      const riskFreeRate = parseFloat(formData.risk_free_rate);
+      const volatility = parseFloat(formData.volatility);
+
+      // Validate required fields
+      if (
+        isNaN(strikePrice) || strikePrice <= 0 ||
+        isNaN(maturity) || maturity <= 0 ||
+        isNaN(riskFreeRate) || riskFreeRate < 0 ||
+        isNaN(volatility) || volatility < 0
+      ) {
+        setRealtimePrice(null);
+        setRealtimeError(null);
+        return;
+      }
+
+      // Check conditional fields based on pricing model
+      if (formData.pricing_model === 'MonteCarlo' || formData.pricing_model === 'All') {
+        const monteCarloSims = parseInt(formData.monte_carlo_simulations) || 0;
+        if (monteCarloSims < 1000) {
+          setRealtimePrice(null);
+          setRealtimeError(null);
+          return;
+        }
+      }
+
+      if (formData.pricing_model === 'Binomial' || formData.pricing_model === 'All') {
+        const binomialSteps = parseInt(formData.binomial_steps) || 0;
+        if (binomialSteps < 1) {
+          setRealtimePrice(null);
+          setRealtimeError(null);
+          return;
+        }
+      }
+
+      // All fields are valid, calculate price
+      setRealtimeLoading(true);
+      setRealtimeError(null);
+
+      try {
+        const input: OptionCalculationInput = {
+          underlying_price: selectedUnderlying.current_price,
+          strike_price: strikePrice,
+          maturity: maturity,
+          risk_free_rate: riskFreeRate,
+          volatility: volatility,
+          option_type: formData.option_type as 'call' | 'put',
+          currency: selectedUnderlying.currency,
+          pricing_model: formData.pricing_model,
+          steps: parseInt(formData.binomial_steps) || 100,
+          nb_simulations: parseInt(formData.monte_carlo_simulations) || 10000,
+        };
+
+        const result = await calculateOption(input);
+        setRealtimePrice(result.price);
+      } catch (err: any) {
+        setRealtimeError(err.message || 'Failed to calculate price');
+        setRealtimePrice(null);
+      } finally {
+        setRealtimeLoading(false);
+      }
+    };
+
+    // Debounce the calculation to avoid too many API calls
+    const timeoutId = setTimeout(() => {
+      calculateRealtimePrice();
+    }, 500); // Wait 500ms after user stops typing
+
+    return () => clearTimeout(timeoutId);
+  }, [
+    selectedUnderlying,
+    formData.strike_price,
+    formData.maturity,
+    formData.risk_free_rate,
+    formData.volatility,
+    formData.option_type,
+    formData.pricing_model,
+    formData.binomial_steps,
+    formData.monte_carlo_simulations,
+  ]);
 
   const handleUnderlyingChange = (underlying: Underlying | null) => {
     setSelectedUnderlying(underlying);
@@ -427,8 +525,8 @@ const SingleCalculator: React.FC = () => {
                       onClick={(e) => {
                         e.stopPropagation();
                         handleInfoClick(e, searchType === 'isin' 
-                          ? "ISIN (International Securities Identification Number) est un code unique de 12 caractères qui identifie un titre financier. Exemple: FR0000120271 pour TotalEnergies."
-                          : "Recherchez par le nom de l'entreprise. Exemple: 'TotalEnergies', 'Airbus', 'BNP Paribas'. Le système trouvera automatiquement l'ISIN correspondant."
+                          ? "ISIN (International Securities Identification Number) est un code unique de 12 caractères qui identifie un titre financier. Exemple: FR0000120271 pour Pétrole Brent."
+                          : "Recherchez par le nom de l'entreprise. Exemple: 'Pétrole Brent', 'Airbus', 'BNP Paribas'. Le système trouvera automatiquement l'ISIN correspondant."
                         );
                       }}
                       sx={{ 
@@ -760,7 +858,7 @@ const SingleCalculator: React.FC = () => {
                       <DatePicker
                   label="Maturity Date"
                         value={selectedDate}
-                  onChange={(newValue) => setSelectedDate(newValue)}
+                  onChange={(newValue) => handleDateSelect(newValue)}
                         minDate={new Date()}
                       />
                     </LocalizationProvider>
@@ -942,8 +1040,55 @@ const SingleCalculator: React.FC = () => {
               </Alert>
             )}
 
-          {/* Calculate Button */}
-            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
+          {/* Real-time Price Display and Calculate Button on same line */}
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', mt: 3, gap: 2, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
+              {/* Real-time Price Display */}
+              {(realtimePrice !== null || realtimeLoading || realtimeError) && (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  {realtimeLoading ? (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <CircularProgress size={20} />
+                      <Typography variant="body2" sx={{ 
+                        color: (theme) => theme.palette.mode === 'light' ? '#6B7280' : '#9CA3AF',
+                        fontSize: '0.875rem',
+                      }}>
+                        Calcul en cours...
+                      </Typography>
+                    </Box>
+                  ) : realtimeError ? (
+                    <Typography variant="body2" sx={{ 
+                      color: '#ef5350',
+                      fontSize: '0.875rem',
+                    }}>
+                      {realtimeError}
+                    </Typography>
+                  ) : realtimePrice !== null ? (
+                    <Typography 
+                      variant="h6" 
+                      component="span"
+                      sx={{ 
+                        color: '#983744 !important',
+                        fontWeight: '600',
+                        fontSize: '1.1rem',
+                        '&.MuiTypography-root': {
+                          color: '#983744 !important',
+                        },
+                        '&.MuiTypography-h6': {
+                          color: '#983744 !important',
+                        },
+                        '&': {
+                          color: '#983744 !important',
+                        },
+                      }}
+                      style={{ color: '#983744' }}
+                    >
+                      ~ {selectedUnderlying?.currency || ''} {realtimePrice.toFixed(2)}
+                    </Typography>
+                  ) : null}
+                </Box>
+              )}
+
+              {/* Calculate Button */}
               <Button
                 type="submit"
                 variant="contained"

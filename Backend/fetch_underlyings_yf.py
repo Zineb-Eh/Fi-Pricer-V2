@@ -10,7 +10,7 @@ import argparse
 # -----------------------------
 # 📌 Liste CAC40 : Ticker → (Nom, ISIN)
 CAC40_TICKERS = {
-    "TTE.PA": ("TotalEnergies", "FR0000120271"),
+    "TTE.PA": ("Pétrole Brent", "FR0000120271"),
     "AIR.PA": ("Airbus", "NL0000235190"),
     "BNP.PA": ("BNP Paribas", "FR0000131104"),
     "OR.PA": ("L'Oréal", "FR0000120321"),
@@ -46,7 +46,8 @@ CAC40_TICKERS = {
     "VIE.PA": ("Veolia", "FR0000124141"),
     "URW.AS": ("Unibail-Rodamco-Westfield", "FR0013326246"),
     "ORA.PA": ("Orange", "FR0000133308"),
-    "EN.PA": ("Bouygues", "FR0000120503")
+    "EN.PA": ("Bouygues", "FR0000120503"),
+    "CSTM": ("Constellium", "NL00150001Q9")
 }
 
 # -----------------------------

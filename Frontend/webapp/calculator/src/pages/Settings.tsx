@@ -1,48 +1,34 @@
 import React, { useState, useEffect } from "react";
 import {
   Box,
-  Paper,
   Typography,
-  Switch,
-  FormControlLabel,
-  Divider,
   TextField,
   Button,
   Avatar,
-  IconButton,
   Alert,
   Snackbar,
   Card,
   CardContent,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  ListItemSecondaryAction,
+  IconButton,
+  Tooltip,
 } from "@mui/material";
 import {
-  DarkMode as DarkModeIcon,
-  LightMode as LightModeIcon,
   Person as PersonIcon,
-  Email as EmailIcon,
   Lock as LockIcon,
-  Notifications as NotificationsIcon,
-  Language as LanguageIcon,
-  Save as SaveIcon,
   Edit as EditIcon,
   Check as CheckIcon,
   Close as CloseIcon,
   ForwardToInbox as ForwardToInboxIcon,
   SupportAgent as SupportAgentIcon,
+  WbSunny as WbSunnyIcon,
 } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../contexts/ThemeContext";
 import api from "../services/api";
 import { sendContactMessage } from "../services/api";
-import { SUPPORT_EMAILS } from "../contacts";
-
+import { FI_PRICER_CONTACT_EMAIL, SUPPORT_EMAILS } from "../contacts";
 const Settings: React.FC = () => {
-  const { theme, setTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [isDarkMode, setIsDarkMode] = useState(theme === "dark");
 
@@ -58,13 +44,6 @@ const Settings: React.FC = () => {
     currentPassword: "",
     newPassword: "",
     confirmPassword: "",
-  });
-
-  // Settings states
-  const [settings, setSettings] = useState({
-    notifications: true,
-    emailNotifications: true,
-    language: "en",
   });
 
   // UI states
@@ -112,10 +91,9 @@ const Settings: React.FC = () => {
     }
   };
 
-  const handleThemeToggle = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const newTheme = event.target.checked ? "dark" : "light";
-    setIsDarkMode(event.target.checked);
-    setTheme(newTheme);
+  const handleThemeIconClick = () => {
+    toggleTheme();
+    setIsDarkMode((prev) => !prev);
   };
 
   const handleSaveProfile = async () => {
@@ -193,6 +171,29 @@ const Settings: React.FC = () => {
     navigate("/login");
   };
 
+  const handleOpenSupportEmail = () => {
+    // Le nom affiché dans Gmail
+    const to = "FI-PRICER SUPPORT <zineb.el.hassani@devoteam.com>";
+  
+    // Toutes les autres adresses ici (séparées par des virgules)
+    const cc = "helene.lytras@devoteam.com,ludovic.causse@devoteam.com,gustavo.cristancho@devoteam.com,mazhou.hu@devoteam.com, zijun.shi@devoteam.com";
+    
+    const subject = encodeURIComponent("[FI-PRICER] Support & Assistance");
+
+    const body = encodeURIComponent(
+      "Bonjour l'équipe Fi-Pricer 🚀,\n\n" +
+      "(À votre tour) :\n\n" +
+      "- \n" +
+      "- \n\n" +
+      "Merci beaucoup pour votre retour.\n\n"
+    );
+    
+  
+    window.open(`mailto:${to}?cc=${cc}&subject=${subject}&body=${body}`, "_blank");
+  };
+  
+  
+
   // Contact form states
   const [contact, setContact] = useState({
     name: "",
@@ -245,17 +246,52 @@ const Settings: React.FC = () => {
         },
       }}
     >
-      <Typography
-        variant="h4"
+      <Box
         sx={{
-          color: (theme) =>
-            theme.palette.mode === "light" ? "#111827" : "#F9FAFB",
+          display: "flex",
+          alignItems: "flex-start",
+          justifyContent: "space-between",
           mb: 4,
-          fontWeight: 600,
         }}
       >
-        Settings
-      </Typography>
+        <Typography
+          variant="h4"
+          sx={{
+            color: (theme) =>
+              theme.palette.mode === "light" ? "#111827" : "#F9FAFB",
+            fontWeight: 600,
+          }}
+        >
+          Settings
+        </Typography>
+        <Tooltip title={`Switch to ${isDarkMode ? "light" : "dark"} mode`}>
+          <IconButton
+            onClick={handleThemeIconClick}
+            sx={{
+              bgcolor: (theme) =>
+                theme.palette.mode === "light"
+                  ? "rgba(186, 21, 55, 0.08)"
+                  : "rgba(255, 255, 255, 0.08)",
+              color: (theme) =>
+                theme.palette.mode === "light" ? "#fbbf24" : "#F9FAFB",
+              border: "1px solid",
+              borderColor: (theme) =>
+                theme.palette.mode === "light"
+                  ? "rgba(186, 21, 55, 0.3)"
+                  : "rgba(255, 255, 255, 0.3)",
+              "&:hover": {
+                bgcolor: (theme) =>
+                  theme.palette.mode === "light"
+                    ? "rgba(186, 21, 55, 0.12)"
+                    : "rgba(255, 255, 255, 0.16)",
+              },
+              boxShadow: "none",
+            }}
+          >
+            <WbSunnyIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      </Box>
 
       <Box
         sx={{
@@ -722,173 +758,6 @@ const Settings: React.FC = () => {
       </Box>
 
       <Box sx={{ mt: 3 }}>
-        {/* Preferences Section */}
-        <Card
-          sx={{
-            backgroundColor: (theme) =>
-              theme.palette.mode === "light" ? "#ffffff" : "#1d1b20",
-            border: (theme) =>
-              `1px solid ${
-                theme.palette.mode === "light" ? "#E5E7EB" : "#374151"
-              }`,
-            "& .MuiCard-root": {
-              backgroundColor: (theme) =>
-                theme.palette.mode === "light" ? "#ffffff" : "#1d1b20",
-            },
-          }}
-        >
-          <CardContent sx={{ p: 3 }}>
-            <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
-              <NotificationsIcon
-                sx={{
-                  color: (theme) =>
-                    theme.palette.mode === "light" ? "#983744" : "#F9FAFB",
-                  mr: 1,
-                }}
-              />
-              <Typography
-                variant="h6"
-                sx={{
-                  color: (theme) =>
-                    theme.palette.mode === "light" ? "#111827" : "#F9FAFB",
-                  fontWeight: 600,
-                }}
-              >
-                Preferences
-              </Typography>
-            </Box>
-
-            <List>
-              <ListItem>
-                <ListItemIcon>
-                  {isDarkMode ? (
-                    <DarkModeIcon sx={{ color: "#983744" }} />
-                  ) : (
-                    <LightModeIcon sx={{ color: "#983744" }} />
-                  )}
-                </ListItemIcon>
-                <ListItemText
-                  primary="Theme"
-                  secondary={isDarkMode ? "Dark Mode" : "Light Mode"}
-                  primaryTypographyProps={{
-                    sx: {
-                      color: (theme) =>
-                        theme.palette.mode === "light" ? "#111827" : "#F9FAFB",
-                    },
-                  }}
-                  secondaryTypographyProps={{
-                    sx: {
-                      color: (theme) =>
-                        theme.palette.mode === "light" ? "#6B7280" : "#9CA3AF",
-                    },
-                  }}
-                />
-                <ListItemSecondaryAction>
-                  <Switch
-                    checked={isDarkMode}
-                    onChange={handleThemeToggle}
-                    sx={{
-                      "& .MuiSwitch-switchBase.Mui-checked": {
-                        color: "#983744",
-                      },
-                      "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                        {
-                          backgroundColor: "#983744",
-                        },
-                    }}
-                  />
-                </ListItemSecondaryAction>
-              </ListItem>
-
-              <ListItem>
-                <ListItemIcon>
-                  <NotificationsIcon sx={{ color: "#983744" }} />
-                </ListItemIcon>
-                <ListItemText
-                  primary="Push Notifications"
-                  secondary="Receive notifications for calculations"
-                  primaryTypographyProps={{
-                    sx: {
-                      color: (theme) =>
-                        theme.palette.mode === "light" ? "#111827" : "#F9FAFB",
-                    },
-                  }}
-                  secondaryTypographyProps={{
-                    sx: {
-                      color: (theme) =>
-                        theme.palette.mode === "light" ? "#6B7280" : "#9CA3AF",
-                    },
-                  }}
-                />
-                <ListItemSecondaryAction>
-                  <Switch
-                    checked={settings.notifications}
-                    onChange={(e) =>
-                      setSettings((prev) => ({
-                        ...prev,
-                        notifications: e.target.checked,
-                      }))
-                    }
-                    sx={{
-                      "& .MuiSwitch-switchBase.Mui-checked": {
-                        color: "#983744",
-                      },
-                      "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                        {
-                          backgroundColor: "#983744",
-                        },
-                    }}
-                  />
-                </ListItemSecondaryAction>
-              </ListItem>
-
-              <ListItem>
-                <ListItemIcon>
-                  <EmailIcon sx={{ color: "#983744" }} />
-                </ListItemIcon>
-                <ListItemText
-                  primary="Email Notifications"
-                  secondary="Receive email updates"
-                  primaryTypographyProps={{
-                    sx: {
-                      color: (theme) =>
-                        theme.palette.mode === "light" ? "#111827" : "#F9FAFB",
-                    },
-                  }}
-                  secondaryTypographyProps={{
-                    sx: {
-                      color: (theme) =>
-                        theme.palette.mode === "light" ? "#6B7280" : "#9CA3AF",
-                    },
-                  }}
-                />
-                <ListItemSecondaryAction>
-                  <Switch
-                    checked={settings.emailNotifications}
-                    onChange={(e) =>
-                      setSettings((prev) => ({
-                        ...prev,
-                        emailNotifications: e.target.checked,
-                      }))
-                    }
-                    sx={{
-                      "& .MuiSwitch-switchBase.Mui-checked": {
-                        color: "#983744",
-                      },
-                      "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                        {
-                          backgroundColor: "#983744",
-                        },
-                    }}
-                  />
-                </ListItemSecondaryAction>
-              </ListItem>
-            </List>
-          </CardContent>
-        </Card>
-      </Box>
-
-      <Box sx={{ mt: 3 }}>
         {/* --- Section 1 : Envoyer via page email --- */}
         {/* <Card sx={{ mb: 3, p: 2 }}> */}
         <Card
@@ -927,24 +796,22 @@ const Settings: React.FC = () => {
               </Typography>
             </Box>
             <Typography variant="body2" sx={{ mb: 2 }}>
-              Click below to send an email via your email provider.
+              Click below to send an email.
             </Typography>
-            <Button
-              variant="contained"
-              onClick={() =>
-                window.open(`mailto:${SUPPORT_EMAILS.join(",")}`, "_blank")
-              }
-              sx={{
-                width: "20%",
-                bgcolor: "#983744",
-                color: "white",
-                "&:hover": {
-                  bgcolor: "#7A2F3A",
-                },
-              }}
-            >
-              Open Email
-            </Button>
+              <Button
+                variant="contained"
+                onClick={handleOpenSupportEmail}
+                sx={{
+                  width: "20%",
+                  bgcolor: "#983744",
+                  color: "white",
+                  "&:hover": {
+                    bgcolor: "#7A2F3A",
+                  },
+                }}
+              >
+                Open Email
+              </Button>
           </CardContent>
         </Card>
       </Box>
