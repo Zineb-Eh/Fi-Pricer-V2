@@ -4,6 +4,7 @@ from .api import auth, calculator, underlying, contact
 from .database.database import Base, engine
 from pathlib import Path
 from dotenv import load_dotenv
+import os
 
 load_dotenv()
 
@@ -15,9 +16,18 @@ app = FastAPI(
 )
 
 # Configure CORS
+origins_env = os.getenv("CORS_ORIGINS")
+origins = (
+    [origin.strip() for origin in origins_env.split(",") if origin.strip()]
+    if origins_env
+    else [
+        "http://localhost:3000",
+        "https://elegant-medovik-f24af9.netlify.app",
+    ]
+)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],  # ton frontend React
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
