@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .api import auth, calculator, underlying, contact
 from .database.database import Base, engine
@@ -23,13 +23,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Vérifie que ta BDD existe
-db_path = Path(engine.url.database)
-if not db_path.exists():
-    raise HTTPException(
-        status_code=500,
-        detail="Database file not found. Please ensure option_calculator.db exists in the Data directory."
-    )
+# Ensure SQLite DB path exists and initialize tables if needed
+db_path = Path(engine.url.database or "")
+if str(db_path):
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    Base.metadata.create_all(bind=engine)
 
 # Inclure tes routers
 app.include_router(auth.router, prefix="/auth", tags=["authentication"])
