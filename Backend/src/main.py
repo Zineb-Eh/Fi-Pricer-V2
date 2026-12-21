@@ -23,6 +23,7 @@ app.add_middleware(
         "https://fi-pricer.fr",
         "https://www.fi-pricer.fr",
     ],
+    allow_origin_regex=r"https://fi-pricer-v2(?:-[a-z0-9-]+)?\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
