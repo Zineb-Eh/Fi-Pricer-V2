@@ -71,7 +71,12 @@ const Register: React.FC = () => {
         navigate('/login');
       }, 2000);
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Registration failed. Please try again later.');
+      const detail = err?.response?.data?.detail;
+      setError(
+        typeof detail === 'string'
+          ? detail
+          : 'Registration failed. Please verify the information entered.'
+      );
     } finally {
       setLoading(false);
     }

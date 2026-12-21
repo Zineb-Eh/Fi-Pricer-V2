@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { 
   Box, 
   Button, 
+  Alert,
   Link,
   FormControlLabel,
   Checkbox
@@ -24,6 +25,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     password: '',
   });
   const [loading, setLoading] = useState(false);
+  const [loginError, setLoginError] = useState('');
 
   const getThemeColors = () => {
     if (theme === 'light') {
@@ -61,6 +63,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setLoginError('');
     try {
       await authApi.login({ 
         username: formData.username, 
@@ -68,8 +71,14 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
       });
       onLogin();
       navigate('/home');
-    } catch (err) {
+    } catch (err: any) {
       console.error('Login failed', err);
+      const detail = err?.response?.data?.detail;
+      setLoginError(
+        typeof detail === 'string'
+          ? detail
+          : 'Unable to connect. Please verify your username or email and password.'
+      );
     } finally {
       setLoading(false);
     }
@@ -146,6 +155,12 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
       >
         {loading ? 'Logging in...' : 'Log in'}
       </Button>
+
+      {loginError && (
+        <Alert severity="error" sx={{ mt: 1.5, borderRadius: 2 }}>
+          {loginError}
+        </Alert>
+      )}
     </Box>
   );
 
