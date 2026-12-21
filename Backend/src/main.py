@@ -17,7 +17,12 @@ app = FastAPI(
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],  # ton frontend React
+    allow_origins=[
+        "http://localhost:3000",
+        "https://reasonable-curiosity-production.up.railway.app",
+        "https://fi-pricer.fr",
+        "https://www.fi-pricer.fr",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
