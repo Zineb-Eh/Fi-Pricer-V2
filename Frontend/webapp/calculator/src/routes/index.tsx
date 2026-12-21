@@ -10,6 +10,7 @@ import Result from '../pages/Result';
 import ForgotPassword from '../pages/ForgotPassword';
 import Settings from '../pages/Settings';
 import Learning from '../pages/Learning';
+import Academy from '../pages/Academy';
 import AppLayout from '../components/AppLayout';
 
 const AppRoutes: React.FC = () => {
@@ -78,6 +79,10 @@ const AppRoutes: React.FC = () => {
         element={<ProtectedRoute element={<History />} selectedTab="history" />}
       />
       <Route
+        path="/academy"
+        element={<ProtectedRoute element={<Academy />} selectedTab="academy" />}
+      />
+      <Route
         path="/settings"
         element={<ProtectedRoute element={<Settings />} selectedTab="settings" />}
       />
@@ -86,4 +91,4 @@ const AppRoutes: React.FC = () => {
   );
 };
 
-export default AppRoutes; 
+export default AppRoutes;

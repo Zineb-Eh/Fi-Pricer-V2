@@ -17,6 +17,7 @@ import {
   Settings as SettingsIcon,
   Logout as LogoutIcon,
   School as SchoolIcon,
+  AutoStoriesOutlined as AcademyIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 
@@ -49,6 +50,8 @@ const Sidebar: React.FC<SidebarProps> = ({ selectedTab = 'home', onTabChange, on
       navigate('/home');
     } else if (key === 'learning') {
       navigate('/learning');
+    } else if (key === 'academy') {
+      navigate('/academy');
     } else if (key === 'settings') {
       navigate('/settings');
     } else if (onTabChange) {
@@ -81,6 +84,7 @@ const Sidebar: React.FC<SidebarProps> = ({ selectedTab = 'home', onTabChange, on
           { text: 'Learning', icon: <SchoolIcon sx={{ fontSize: '1.2rem' }} />, key: 'learning' },
           { text: 'Calculator', icon: <CalculateIcon sx={{ fontSize: '1.2rem' }} />, key: 'calculator' },
           { text: 'History', icon: <HistoryIcon sx={{ fontSize: '1.2rem' }} />, key: 'history' },
+          { text: 'Fi-Pricer Academy', icon: <AcademyIcon sx={{ fontSize: '1.2rem' }} />, key: 'academy' },
         ].map((item) => (
           <ListItem key={item.key} disablePadding>
             <ListItemButton
